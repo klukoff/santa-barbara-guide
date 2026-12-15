@@ -38,3 +38,5 @@ footer.wrap{margin-top:44px;border-top:1px solid var(--line);padding:24px 0 65px
 }
 @media(prefers-reduced-motion:reduce){*,:before,:after{transition:none!important}}
 #mapHint{position:absolute;bottom:28px;left:12px;max-width:65%;padding:10px;background:#fffefa;font-size:13px;border-radius:10px;z-index:600}
+
+.story summary,.info summary,.note summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:15px;line-height:1.4;padding:6px 0}.story details p,.info details p,.note details p{margin:10px 0}.story details,.info details,.note details{border-left:3px solid #aac6bc;padding-left:12px;margin:8px 0}.story li .actions{margin:12px 0}.story li .actions svg{margin-left:0}

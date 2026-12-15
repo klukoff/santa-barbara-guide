@@ -50,7 +50,12 @@ function toggleSaved(id){
  if(view==='saved')renderList();
 }
 const cost=p=>p.cost.startsWith('$')?p.cost+' for 4':p.cost;
+function reefParking(){
+ return '<div class="actions">'+aLink(mapLink(byId.coal),'Lot 45 entrance','primary')+aLink(reefAccess.turn,'Street View')+'</div>'+
+ '<details><summary>Lot full? Backup parking &amp; meetup</summary><p>'+esc(reefAccess.backupNote)+'</p><p>'+esc(reefAccess.driveNote)+'</p><p>'+esc(reefAccess.meetNote)+'</p><div class="actions">'+aLink(reefAccess.backup,'Backup parking','primary')+aLink(reefAccess.meet,'Meet on foot')+aLink(reefAccess.trail,'Trail directions')+'</div></details>';
+}
 function forDate(p){
+ if(p?.id==='coal'&&((view==='days'&&curDay===3)||(view==='explore'&&$('#when').value==='22')))return {...p,hours:'Tue 22 · 2–3 pm · Low around 2:45 pm (−1.5 ft) · Instead of the cruise'};
  if(view!=='explore'||!p)return p;
  const d=Number($('#when').value);
  if(!d)return p;
@@ -70,8 +75,8 @@ function showPlace(id){
  '<div class="eyebrow">'+ico(p.cat)+esc(p.area)+'</div><h2 id="placeTitle">'+esc(p.name)+'</h2>'+
  '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div>'+
  '<p>'+esc(p.desc)+'</p><div class="hours">'+ico('calendar')+'<strong>'+esc(p.hours)+'</strong></div><p>'+esc(p.tip)+'</p>'+
- '<h4>Getting there</h4><p>'+esc(p.park)+'</p><div class="actions">'+aLink(mapLink(p),'Directions','primary')+aLink(p.url,'Official site')+(more[id]?aLink(more[id][1],more[id][0]):'')+aLink(pics(p),'Photos')+'</div>'+
- '<div class="near"><h4>Nearby</h4>'+spots.filter(q=>q!==p&&q.road===p.road).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,2).map(q=>'<button data-open="'+q.id+'">'+esc(q.name)+' '+ico('right')+'</button>').join('')+'</div></div>';
+ '<h4>Getting there</h4><p>'+esc(p.park)+'</p>'+(id==='coal'?reefParking():'')+'<div class="actions">'+(id==='coal'?'':aLink(mapLink(p),'Directions','primary'))+aLink(p.url,'Official site')+(more[id]?aLink(more[id][1],more[id][0]):'')+aLink(pics(p),'Photos')+'</div>'+
+ '<div class="near"><h4>Nearby</h4>'+spots.filter(q=>q.id!==p.id&&q.road===p.road).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,2).map(q=>'<button data-open="'+q.id+'">'+esc(q.name)+' '+ico('right')+'</button>').join('')+'</div></div>';
  if(!el.open)el.showModal();el.scrollTop=0;
  $('#detail .close').focus({preventScroll:true});document.body.classList.add('modal');
 }
@@ -130,6 +135,7 @@ function fit(){
  let pts=shown.filter(p=>lens==='coast'||!p.road);
  if(!pts.length){lens='coast';pts=shown}
  if(lens==='town'&&pts.length>4&&pts.some(p=>p.id==='farm'))pts=pts.filter(p=>p.id!=='farm');
+ if(view==='explore'&&lens==='town'&&cat==='all'&&pts.length>6&&!$('#query').value)pts=pts.filter(p=>!['coal','carp'].includes(p.id));
  if(lens==='town'&&pts.length>13)pts=pts.filter(p=>p.id!=='garden');
  const coords=pts.map(p=>p.pos);if(view==='drive')coords.push([37.335,-121.89],[34.414,-119.692]);
  map.closePopup();
@@ -156,7 +162,7 @@ function renderList(){
  $('#nf').textContent=count||'';
  let list=view==='shared'?shareIds.map(i=>byId[i]):view==='saved'?[...saved].map(i=>byId[i]):spots;
  if(view==='explore'){
-  list=list.filter(p=>(cat==='all'||(cat==='road'?p.road:p.cat===cat))&&(!price||p.cost.startsWith('Free'))&&(!rain||p.inside)&&(!date||p.dates.includes(date))&&(!q||[p.name,p.area,p.desc,p.tip,p.address,p.hours,p.cat].join(' ').toLowerCase().includes(q)));
+  list=list.filter(p=>(cat==='all'||(cat==='road'?p.road:p.cat===cat))&&(!price||p.cost.startsWith('Free'))&&(!rain||p.inside)&&(!date||p.dates.includes(date))&&(!q||[p.name,p.area,p.desc,p.tip,p.park,p.address,p.hours,p.cat].join(' ').toLowerCase().includes(q)));
  }
  list=list.map(forDate);
  shown=list;
@@ -188,9 +194,9 @@ function renderDays(){
  const [day,title,img,hint,route,alts]=days[curDay];
  $('#intro').innerHTML=heading('December 19–23, 2026','Five days on the coast','One main outing each morning, time for a rest and a few ways to change course.')+
  '<div class="dateTabs">'+days.map(([d],i)=>'<button data-day="'+i+'" aria-pressed="'+(curDay===i)+'">'+d.slice(0,3)+' <strong>'+(19+i)+'</strong></button>').join('')+'</div>';
- $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p><ol>'+route.map(([time,id,note])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p></div></li>').join('')+'</ol>'+
+ $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p><ol>'+route.map(([time,id,note,label])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(label||byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p>'+(id==='coal'&&label?reefParking():'')+'</div></li>').join('')+'</ol>'+
  '<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
- shown=route.map(r=>byId[r[1]]);lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
+ shown=[...new Set(route.map(r=>byId[r[1]]))];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
 }
 function roadLink(){
  const line=roads[road],sj='San Jose, CA',sb='Santa Barbara, CA',out=road!==3;
@@ -207,7 +213,8 @@ function renderPlan(){
  $('#intro').innerHTML=heading('Practical notes','Plan ahead','The weekend has the most holiday events. Keep one afternoon open for the weather or an extra hour by the water.');
  const topic=(label,body)=>'<article class="note"><h3>'+label+'</h3>'+body+'</article>';
  $('#results').innerHTML='<div class="notes">'+
- topic('Reserve first','<p>Check for four places on Tuesday’s 2:45 pm cruise first. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
+ topic('Sunday parking &amp; tide pools','<p>Aim for 11:45 am at UCSB Lot 45. Take the left fork at the palm and buy a permit before walking south to Sands Beach. Picnic before exploring the reef from 12:40 to 1:40 pm.</p>'+reefParking()+stopLink('coal')+stopLink('carp'))+
+ topic('Reserve first','<p>Choose between Tuesday’s 2:45 pm cruise and a second trip to the reef before buying tickets. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
  topic('Holiday timing','<p>Santa’s final weekend at Paseo Nuevo is Dec 19–20. After that, try the nightly Hotel Californian snowfall at 5. Zoo lights require their own ticket and run rain or shine.</p>'+['paseo','snow','lights'].map(stopLink).join(''))+
  topic('If the rain comes','<p>Use the Maritime Museum for a short indoor visit. MOXI and the Sea Center can fill a morning. Save the rooftop and the outdoor dinosaurs for dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button>'+aLink('https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Local forecast')+'</div>')+
  topic('Getting around','<p>On the waterfront, bring a stroller and leave the car for a few hours. Use Lot 13 for MOXI, Harbor Main for Lil’ Toot and the Chapala garage for Paseo Nuevo.</p><p>City gated lots give one free 75-minute period per day, then charge $3 per hour or part. Harbor Main charges $3.50 per hour or part. Follow posted rates during events.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://santabarbaraca.gov/things-do/waterfront/waterfront-parking/attendant-parking-system','Harbor parking')+'</div>')+

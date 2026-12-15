@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#faf8ef">
+<meta name="robots" content="noindex, noarchive">
+<title>Santa Barbara with kids · Coast Days</title>
+<meta name="description" content="Five winter days on California’s Central Coast. Explore playgrounds, holiday events, dinosaur trails, museums and road-trip stops on an interactive family map.">
+<meta property="og:title" content="Santa Barbara with kids · Coast Days">
+<meta property="og:description" content="A winter family guide for December 19–23, 2026, with a map, five day plans and stops along the coast.">
+<meta property="og:image" content="https://klukoff.github.io/santa-barbara-guide/assets/santa-barbara.jpg">
+<link rel="icon" href="assets/sun.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fr.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" as="image" href="assets/santa-barbara.jpg">
+<link rel="stylesheet" href="assets/leaflet.css">
+<link rel="stylesheet" href="site.css">
+<script src="assets/leaflet.js" defer></script>
+<script src="guide.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to guide</a>
+<header>
+<div class="wrap mast">
+<a class="brand" href="#explore"><img width="42" height="40" alt="" src="assets/sun.svg">Coast Days</a>
+<nav aria-label="Main">
+<a href="#explore">Explore</a><a href="#days">Day by day</a><a href="#drive">Road trip</a><a href="#plan">Plan ahead</a>
+</nav>
+<a class="saved" href="#saved"><span data-icon="heart"></span> Saved <b id="savedCount">0</b></a>
+</div>
+</header>
+<div class="hero" id="hero">
+<div class="wrap">
+<div class="location"><i></i> California’s Central Coast</div>
+<h1>Santa Barbara<br><em>with kids</em></h1>
+<div class="dateline"><span data-icon="calendar"></span>December 19–23, 2026 <i></i> 5 days</div>
+</div>
+</div>
+<main id="content" class="wrap" tabindex="-1">
+<noscript><h2>Explore Santa Barbara</h2>Enable JavaScript to see the map and daily plans. Start with <a href="https://www.paseonuevosb.com/holidays-2026">Paseo Nuevo</a>, <a href="https://moxi.org/visit/calendar/">MOXI</a> or <a href="https://www.sbzoo.org/illumanature">IllumaNature</a>.</noscript>
+<div id="intro"></div>
+<div id="tools">
+<div class="bar"><div id="categories" aria-label="Types of places"></div><button type="button" class="filters" id="toggle" aria-expanded="false" aria-controls="options"><span data-icon="sliders"></span>Filters <b id="nf"></b></button></div>
+<div id="options" hidden>
+<label class="search"><span data-icon="search"></span><input id="query" placeholder="Search places or neighborhoods" aria-label="Search places"></label>
+<label><input type="checkbox" id="free"> Free entry</label>
+<label><input type="checkbox" id="inside"> Good in rain</label>
+<select id="when" aria-label="Show on date"><option value="">Any day</option><option value="19">Sat, Dec 19</option><option value="20">Sun, Dec 20</option><option value="21">Mon, Dec 21</option><option value="22">Tue, Dec 22</option><option value="23">Wed, Dec 23</option></select>
+<button id="reset">Reset all</button>
+</div>
+</div>
+<div id="subtitle"></div>
+<div id="layout">
+<section id="results" aria-label="Guide"></section>
+<aside id="atlas" aria-label="Map of places">
+<div id="map"></div>
+<div id="lens"><button data-lens="town">Santa Barbara</button><button data-lens="coast">Full coast</button></div>
+<button id="fit" title="Fit map to current places" aria-label="Fit map to current places"><span data-icon="fit"></span></button>
+<div id="mapHint" hidden></div>
+</aside>
+</div>
+<button id="switch" hidden></button>
+</main>
+<footer class="wrap"><div>Coast Days <span>·</span> California, winter 2026</div><a href="#plan">Sources & travel notes ↗</a></footer>
+<dialog id="detail" aria-labelledby="placeTitle"></dialog>
+<div id="toast" role="status"></div>
+</body>
+</html>

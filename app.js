@@ -1,0 +1,258 @@
+'use strict';
+const $=s=>document.querySelector(s);
+const glyph={
+ heart:'<path d="M20.5 5.8a5.4 5.4 0 0 0-7.6 0l-.9 1-.9-1a5.4 5.4 0 0 0-7.6 7.7L12 21l8.5-7.5a5.5 5.5 0 0 0 0-7.7Z"/>',
+ calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h3"/>',
+ search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',
+ sliders:'<path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/>',
+ all:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ holidays:'<path d="m12 2 6 8h-3l6 8H3l6-8H6zM12 18v4m-5-9q6 2 10-3"/>',
+ museums:'<path d="M2 9 12 3l10 6H2Zm2 10h16M2 22h20M6 12v4m6-4v4m6-4v4"/>',
+ outdoors:'<path d="M3 14q2-2 4 0t5 0 5 0 5 0M3 19q2-2 4 0t5 0 5 0 5 0M7 10a5 5 0 0 1 10 0M12 1v1M3 5l1.5 1M21 5l-1.5 1"/>',
+ food:'<path d="M4 3v6q0 4 3 4t3-4V3M7 3v18M19 3c-4 1-5 5-5 10h5M19 3v18"/>',
+ wildlife:'<path d="M6 17q6-12 12 0c2 6-5 2-6 2s-8 4-6-2Z"/><ellipse cx="4" cy="10" rx="1.6" ry="2.4"/><ellipse cx="9" cy="6" rx="1.6" ry="2.4"/><ellipse cx="15" cy="6" rx="1.6" ry="2.4"/><ellipse cx="20" cy="10" rx="1.6" ry="2.4"/>',
+ road:'<path d="m4 10 2-5h12l2 5m-17 2v6h18v-6l-1-2H4Zm2 6v2m14-2v2M6 14h2m8 0h2"/>',
+ fit:'<path d="M9 3H3v6m18 0V3h-6M3 15v6h6m6 0h6v-6"/>',
+ time:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ map:'<path d="m2 6 7-3 6 3 7-3v15l-7 3-6-3-7 3V6Zm7-3v15m6-12v15"/>',
+ list:'<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',
+ pin:'<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+ close:'<path d="m6 6 12 12M6 18 18 6"/>',
+ arrow:'<path d="M5 19 19 5H7m12 0v12"/>',
+ right:'<path d="M3 12h17m-7-7 7 7-7 7"/>',
+ share:'<path d="M12 16V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/>'
+};
+const ico=name=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">'+glyph[name]+'</svg>';
+document.querySelectorAll('[data-icon]').forEach(n=>n.outerHTML=ico(n.dataset.icon));
+const names={all:'All places',holidays:'Holidays',museums:'Museums',outdoors:'Outdoors',wildlife:'Wildlife',food:'Food',road:'Road stops'};
+const palette={all:'#165452',holidays:'#b34533',museums:'#645499',outdoors:'#087292',wildlife:'#38754b',food:'#a65c14',road:'#8d513a'};
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const aLink=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' '+ico('arrow')+'</a>';
+const mapLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.address);
+const pics=p=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.name+' '+p.area+' California');
+function art(n,cls=''){
+ return '<span aria-hidden="true" class="art '+cls+'" style="--image:url(assets/'+['places','events','coast'][Math.floor(n/12)]+'.jpg);--x:'+n%4*100/3+'%;--y:'+Math.floor(n%12/4)*50+'%"></span>';
+}
+let saved=new Set(),mobileMap=false,view='explore',cat='all',curDay=0,road=2,shown=[],lens='town',shareIds=[],toastHandle;
+const KEY='coast-days-sb-26';
+try{saved=new Set(JSON.parse(localStorage.getItem(KEY)||'[]').filter(id=>Object.hasOwn(byId,id)))}catch{}
+function toast(msg){$('#toast').textContent=msg;$('#toast').classList.add('show');clearTimeout(toastHandle);toastHandle=setTimeout(()=>$('#toast').classList.remove('show'),2700)}
+function updateCount(){$('#savedCount').textContent=saved.size}
+function saveButton(p){
+ const on=saved.has(p.id);
+ return '<button class="save" data-save="'+p.id+'" aria-label="'+esc((on?'Remove from saved, ':'Save ')+p.name)+'" aria-pressed="'+on+'">'+ico('heart')+'</button>';
+}
+function toggleSaved(id){
+ if(saved.has(id))saved.delete(id);else saved.add(id);
+ try{localStorage.setItem(KEY,JSON.stringify([...saved]))}catch{toast('Saved for this tab only.')}
+ updateCount();
+ document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{const focus=b===document.activeElement;const parent=b.parentElement;b.outerHTML=saveButton(byId[id]);if(focus)parent.querySelector('[data-save="'+id+'"]').focus({preventScroll:true})});
+ if(view==='saved')renderList();
+}
+const cost=p=>p.cost.startsWith('$')?p.cost+' for 4':p.cost;
+function card(p){
+ return '<article class="card" id="p-'+p.id+'" data-id="'+p.id+'" style="--cat:'+palette[p.cat]+'">'+art(p.art)+
+ '<div class="copy"><div class="eyebrow"><span class="mini">'+ico(p.cat)+'</span>'+esc(p.area)+'</div><h3><button class="hit" data-open="'+p.id+'">'+esc(p.name)+'</button></h3><p>'+esc(p.desc)+'</p>'+
+ '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div></div>'+saveButton(p)+'</article>';
+}
+function showPlace(id){
+ const p=byId[id],el=$('#detail');
+ if(!p)return;
+ el.innerHTML='<div class="mainpic">'+art(p.art)+'<button class="close" aria-label="Close" autofocus>'+ico('close')+'</button>'+saveButton(p)+'</div><div class="info" style="--cat:'+palette[p.cat]+'">'+
+ '<div class="eyebrow">'+ico(p.cat)+esc(p.area)+'</div><h2 id="placeTitle">'+esc(p.name)+'</h2>'+
+ '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div>'+
+ '<p>'+esc(p.desc)+'</p><div class="hours">'+ico('calendar')+'<strong>'+esc(p.hours)+'</strong></div><p>'+esc(p.tip)+'</p>'+
+ '<h4>Getting there</h4><p>'+esc(p.park)+'</p><div class="actions">'+aLink(mapLink(p),'Directions','primary')+aLink(p.url,'Official site')+(more[id]?aLink(more[id][1],more[id][0]):'')+aLink(pics(p),'Photos')+'</div>'+
+ '<div class="near"><h4>Nearby</h4>'+spots.filter(q=>q!==p&&q.road===p.road).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,2).map(q=>'<button data-open="'+q.id+'">'+esc(q.name)+' '+ico('right')+'</button>').join('')+'</div></div>';
+ if(!el.open)el.showModal();el.scrollTop=0;
+ $('#detail .close').focus({preventScroll:true});document.body.classList.add('modal');
+}
+function dist(a,b){return Math.hypot(a.pos[0]-b.pos[0],(a.pos[1]-b.pos[1])*.82)}
+$('#detail').onclose=()=>document.body.classList.remove('modal');
+$('#detail').onclick=e=>{if(e.target===$('#detail')||e.target.closest('.close'))$('#detail').close()};
+let map,markers,items=[],lastPop=null;
+function initMap(){
+ if(!window.L){$('#map').innerHTML='<p>Map unavailable. Open any place for directions.</p>';return}
+ map=L.map('map',{zoomControl:false,scrollWheelZoom:false,minZoom:6,maxZoom:18,zoomSnap:.5,attributionControl:true}).setView([34.416,-119.697],13);
+ map.attributionControl.setPrefix(false);
+ L.control.zoom({position:'bottomright'}).addTo(map);
+ const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ let errors=0,loaded=0;
+ base.on('tileload',()=>loaded++);
+ base.on('tileerror',()=>{if(++errors===5&&!loaded){base.remove();L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)}});
+ markers=L.layerGroup().addTo(map);
+ map.on('zoomend',drawMarkers);
+ map.on('popupopen',e=>{
+   const menu=e.popup.getElement().querySelector('.choices');
+   if(menu)menu.onclick=evt=>{
+     const choice=evt.target.closest('[data-open]');
+     if(choice){evt.stopPropagation();showPlace(choice.dataset.open)}
+   };
+ });
+}
+function drawMarkers(){
+ if(!map)return;
+ markers.clearLayers();items=[];
+ const groups=[];
+ for(const p of shown){
+  const xy=map.project(p.pos);
+  let g=groups.find(g=>xy.distanceTo(g.xy)<33);
+  if(g){g.list.push(p);continue}
+  groups.push({xy,list:[p]});
+ }
+ for(const g of groups){
+  const [p]=g.list,num=g.list.length;
+  const marker=L.marker(p.pos,{title:num>1?num+' places near '+p.area:p.name,icon:L.divIcon({className:'',html:'<span class="pin '+(num>1?'cluster':'')+'" style="--color:'+palette[p.cat]+'">'+(num>1?num:ico(p.cat))+'</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-17]})});
+  const popup='<div class="choices">'+g.list.map(v=>'<button data-open="'+v.id+'">'+art(v.art)+'<span>'+esc(v.name)+'<small>'+v.duration+' · '+cost(v)+'</small></span></button>').join('')+'</div>';
+  marker.addTo(markers);
+  marker.bindPopup(popup,{maxWidth:245,minWidth:214,autoPanPaddingTopLeft:[16,70],autoPanPaddingBottomRight:[16,38]});
+  marker.on('mouseover',()=>g.list.forEach(v=>$('#p-'+v.id)?.classList.add('highlight')));
+  marker.on('mouseout',()=>g.list.forEach(v=>$('#p-'+v.id)?.classList.remove('highlight')));
+  marker.on('popupopen',()=>{lastPop=g.list.map(v=>v.id)});
+  items.push({marker,list:g.list});
+ }
+}
+function fit(){
+ if(!map||!$('#atlas').offsetWidth||!shown.length)return;
+ map.invalidateSize({animate:false});
+ let pts=shown.filter(p=>lens==='coast'||!p.road);
+ if(!pts.length){lens='coast';pts=shown}
+ if(lens==='town'&&pts.length>4&&pts.some(p=>p.id==='farm'))pts=pts.filter(p=>p.id!=='farm');
+ if(lens==='town'&&pts.length>13)pts=pts.filter(p=>p.id!=='garden');
+ const coords=pts.map(p=>p.pos);if(view==='drive')coords.push([37.335,-121.89],[34.414,-119.692]);
+ map.closePopup();
+ map.fitBounds(coords,{paddingTopLeft:[30,67],paddingBottomRight:[32,42],maxZoom:15,animate:false});
+ drawMarkers();
+ document.querySelectorAll('[data-lens]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lens===lens);b.hidden=!shown.some(p=>p.road=== (b.dataset.lens==='coast'))});
+ $('#lens').hidden=!(shown.some(p=>p.road)&&shown.some(p=>!p.road));
+}
+function placeHover(e,start){
+ const c=e.target.closest('.card');
+ if(!c||c.contains(e.relatedTarget)||!map)return;
+ const m=items.find(i=>i.list.some(p=>p.id===c.dataset.id))?.marker;
+ if(!m)return;
+ m.getElement()?.classList.toggle('hot',start);m.setZIndexOffset(start?999:0);
+}
+$('#results').onmouseover=e=>placeHover(e,true);$('#results').onmouseout=e=>placeHover(e,false);
+function filters(){
+ $('#categories').innerHTML=Object.keys(names).map(k=>'<button data-cat="'+k+'" style="--cat:'+palette[k]+'" aria-pressed="'+(cat===k)+'">'+ico(k)+names[k]+'</button>').join('');
+}
+function empty(title,txt){return '<div class="empty"><h2>'+title+'</h2><p>'+txt+'</p><button data-action="clear" class="primary">Explore all places</button></div>'}
+function renderList(){
+ const q=$('#query').value.trim().toLowerCase(),price=$('#free').checked,rain=$('#inside').checked,date=+$('#when').value;
+ const count=[!!q,price,rain,!!date].filter(Boolean).length;
+ $('#nf').textContent=count||'';
+ let list=view==='shared'?shareIds.map(i=>byId[i]):view==='saved'?[...saved].map(i=>byId[i]):spots;
+ if(view==='explore'){
+  list=list.filter(p=>(cat==='all'||(cat==='road'?p.road:p.cat===cat))&&(!price||p.cost.startsWith('Free'))&&(!rain||p.inside)&&(!date||p.dates.includes(date))&&(!q||[p.name,p.area,p.desc,p.tip,p.address,p.hours,p.cat].join(' ').toLowerCase().includes(q)));
+ }
+ shown=list;
+ lens=cat==='road'||cat==='wildlife'||!list.some(p=>!p.road)||(view!=='explore'&&list.some(p=>p.road))?'coast':'town';
+ const number=shown.length+' place'+(shown.length===1?'':'s');
+ $('#subtitle').innerHTML='<div aria-live="polite"><strong>'+number+'</strong><span> · Prices for 2 adults and 2 kids unless marked</span></div>'+(view==='explore'&&(count||cat!=='all')?'<button data-action="clear">Clear filters</button>':'');
+ $('#results').innerHTML=list.length?list.map(card).join(''):view==='saved'?empty('Start a shortlist','Tap the heart on a place to keep it on this device.'):empty('No matching places','Try a different day, or remove a filter.');
+ if(view==='saved')$('#shareList').hidden=!list.length;
+ syncLayout();
+}
+function syncLayout(){
+ const ready=shown.length>0&&view!=='plan';
+ $('#layout').classList.toggle('solo',!ready);
+ $('#switch').hidden=!ready;
+ $('#atlas').hidden=!ready;
+ if(!ready)mobileMap=false;
+ $('#layout').classList.toggle('mapMode',mobileMap);
+ $('#switch').innerHTML=mobileMap?ico('list')+' Show list':ico('map')+' Map';
+ if(ready)requestAnimationFrame(fit);
+}
+function stopLink(id){
+ const p=byId[id];
+ return '<button class="stop" data-open="'+id+'">'+art(p.art)+'<span><b>'+esc(p.name)+'</b><small>'+cost(p)+' · '+p.duration+'</small></span>'+ico('right')+'</button>';
+}
+function heading(kicker,title,subtitle){
+ return '<div class="topcopy"><div class="location"><i></i>'+kicker+'</div><h2>'+title+'</h2><p>'+subtitle+'</p></div>';
+}
+function renderDays(){
+ const [day,title,img,hint,route,alts]=days[curDay];
+ $('#intro').innerHTML=heading('December 19–23, 2026','Five days on the coast','One main outing each morning, time for a rest and a few ways to change course.')+
+ '<div class="dateTabs">'+days.map(([d],i)=>'<button data-day="'+i+'" aria-pressed="'+(curDay===i)+'">'+d.slice(0,3)+' <strong>'+(19+i)+'</strong></button>').join('')+'</div>';
+ $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p><ol>'+route.map(([time,id,note])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p></div></li>').join('')+'</ol>'+
+ '<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
+ shown=route.map(r=>byId[r[1]]);lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
+}
+function roadLink(){
+ const line=roads[road],sj='San Jose, CA',sb='Santa Barbara, CA',out=road!==3;
+ return 'https://www.google.com/maps/dir/?api=1&'+new URLSearchParams({origin:out?sj:sb,destination:out?sb:sj,waypoints:line[4].join('|'),travelmode:'driving'}).toString();
+}
+function renderDrive(){
+ $('#intro').innerHTML=heading('San Jose to Santa Barbara','Pick a drive','Driving estimates exclude stops and traffic. The elephant seal overlook is north of Cambria, about an extra hour of driving compared with Morro Bay alone.')+
+ '<div class="dateTabs routes">'+roads.map(([name,time],i)=>'<button data-road="'+i+'" aria-pressed="'+(road===i)+'">'+esc(name)+'<small>'+time+'</small></button>').join('')+'</div>';
+ const [name,time,hint,stops]=roads[road];
+ $('#results').innerHTML='<article class="story">'+art(23,'cover')+'<div class="storybody"><div class="location">About '+time+' of driving</div><h2>'+esc(name)+'</h2><p>'+esc(hint)+'</p><div class="actions">'+aLink(roadLink(),'Open driving route','primary')+aLink('https://quickmap.dot.ca.gov/','Road conditions')+'</div><h3>Optional stops in order</h3>'+stops.map(stopLink).join('')+'<p class="small">Choose a couple of breaks. The map shows places to stop. Open the driving route for roads and current travel times.</p></div></article>';
+ shown=stops.map(id=>byId[id]);lens='coast';syncLayout();
+}
+function renderPlan(){
+ $('#intro').innerHTML=heading('Practical notes','Plan ahead','The weekend has the most holiday events. Keep one afternoon open for the weather or an extra hour by the water.');
+ const topic=(label,body)=>'<article class="note"><h3>'+label+'</h3>'+body+'</article>';
+ $('#results').innerHTML='<div class="notes">'+
+ topic('Reserve first','<p>Check for four places on Tuesday’s 2:45 pm cruise first. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
+ topic('Holiday timing','<p>Santa’s final weekend at Paseo Nuevo is Dec 19–20. After that, try the nightly Hotel Californian snowfall at 5. Zoo lights require their own ticket and run rain or shine.</p>'+['paseo','snow','lights'].map(stopLink).join(''))+
+ topic('If the rain comes','<p>Use the Maritime Museum for a short indoor visit. MOXI and the Sea Center can fill a morning. Save the rooftop and the outdoor dinosaurs for dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button>'+aLink('https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Local forecast')+'</div>')+
+ topic('Getting around','<p>On the waterfront, bring a stroller and leave the car for a few hours. Use Lot 13 for MOXI, Harbor Main for Lil’ Toot and the Chapala garage for Paseo Nuevo.</p><p>City gated lots give one free 75-minute period per day, then charge $3 per hour or part. Harbor Main charges $3.50 per hour or part. Follow posted rates during events.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://santabarbaraca.gov/things-do/waterfront/waterfront-parking/attendant-parking-system','Harbor parking')+'</div>')+
+ topic('A few useful extras','<p>Pack socks for the MOXI roof, binoculars for seals and monarchs, layers for the pier and a spare outfit for sand play. There are no toilets at the seal overlook.</p><p>Save favorites with the heart, then share a link from Saved. Saved places stay in this browser. Anyone with a shared link can see just that selection.</p>')+
+ topic('About this guide','<p>Checked Dec 14, 2026. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Tiles by CARTO. Set in DM Sans and Fraunces.</p>')+'</div>';
+ shown=[];syncLayout();
+}
+function clean(){
+ cat='all';$('#query').value='';$('#inside').checked=$('#free').checked=false;$('#when').value='';
+}
+function page(){
+ if($('#detail').open)$('#detail').close();
+ const parts=location.hash.slice(1).split('/');
+ view=['explore','drive','days','plan','saved','shared'].includes(parts[0])?parts[0]:'explore';
+ shareIds=[...new Set((parts[1]||'').split(',').filter(id=>Object.hasOwn(byId,id)))];
+ curDay=Number.isInteger(+parts[1])&&+parts[1]>=19&&+parts[1]<=23?+parts[1]-19:0;
+ mobileMap=false;
+ $('#hero').hidden=view!=='explore';$('#tools').hidden=view!=='explore';
+ $('#intro').innerHTML='';$('#subtitle').innerHTML='';$('#intro').hidden=view==='explore';
+ document.querySelectorAll('header a:not(.brand)').forEach(b=>b.setAttribute('aria-current',b.hash==='#'+view?'page':'false'));
+ if(view==='days')renderDays();
+ else if(view==='drive')renderDrive();
+ else if(view==='plan')renderPlan();
+ else{
+  if(view==='saved')$('#intro').innerHTML=heading('On this device','Saved places','Copy a link to share the places on this list. New saves stay on this device until you share another link.')+'<button class="primary" id="shareList" data-action="share">'+ico('share')+' Copy shortlist link</button>';
+  if(view==='shared')$('#intro').innerHTML=heading('Shared selection','A Santa Barbara shortlist','Tap a heart to keep an idea in your own saved places.');
+  filters();renderList();
+ }
+ window.scrollTo(0,0);
+}
+$('#toggle').onclick=()=>{$('#options').hidden=!$('#options').hidden;$('#toggle').setAttribute('aria-expanded',!$('#options').hidden)};
+$('#options').oninput=renderList;
+$('#reset').onclick=()=>{clean();filters();renderList()};
+$('#fit').onclick=fit;
+$('#switch').onclick=()=>{
+ mobileMap=!mobileMap;syncLayout();$('#layout').scrollIntoView({block:'start'});
+};
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const v=b.dataset;
+ if(v.open){showPlace(v.open);return}
+ if(v.save){toggleSaved(v.save);return}
+ if(v.lens){lens=v.lens;fit();return}
+ if(v.cat){cat=v.cat;filters();renderList();const curr=$('[data-cat="'+cat+'"]');curr.focus({preventScroll:true});const holder=$('#categories');if(curr.offsetLeft+curr.offsetWidth>holder.scrollLeft+holder.clientWidth||curr.offsetLeft<holder.scrollLeft)holder.scrollLeft=curr.offsetLeft-12;return}
+ if(v.day!==undefined){location.hash='days/'+(19+Number(v.day));return}
+ if(v.road!==undefined){road=+v.road;renderDrive();return}
+ if(v.action==='clear'||v.action==='rain'){
+  clean();$('#inside').checked=v.action==='rain';$('#options').hidden=!$('#inside').checked;$('#toggle').setAttribute('aria-expanded',!$('#options').hidden);
+  if(view!=='explore')location.hash='explore';else{filters();renderList()}
+ }
+ if(v.action==='share'){
+  const url=location.href.split('#')[0]+'#shared/'+[...saved].join(',');
+  if(navigator.clipboard?.writeText)navigator.clipboard.writeText(url).then(()=>toast('Shortlist link copied')).catch(()=>window.prompt('Copy this shortlist link',url));
+  else window.prompt('Copy this shortlist link',url);
+ }
+});
+window.addEventListener('hashchange',page);
+let resize;
+window.addEventListener('resize',()=>{clearTimeout(resize);resize=setTimeout(()=>{if(view!=='plan')fit()},160)});
+initMap();updateCount();page();
+

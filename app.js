@@ -46,17 +46,25 @@ function toggleSaved(id){
  if(saved.has(id))saved.delete(id);else saved.add(id);
  try{localStorage.setItem(KEY,JSON.stringify([...saved]))}catch{toast('Saved for this tab only.')}
  updateCount();
- document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{const focus=b===document.activeElement;const parent=b.parentElement;b.outerHTML=saveButton(byId[id]);if(focus)parent.querySelector('[data-save="'+id+'"]').focus({preventScroll:true})});
+ document.querySelectorAll('[data-save="'+id+'"]').forEach(b=>{const focus=b===document.activeElement;const parent=b.parentElement;b.outerHTML=saveButton(forDate(byId[id]));if(focus)parent.querySelector('[data-save="'+id+'"]').focus({preventScroll:true})});
  if(view==='saved')renderList();
 }
 const cost=p=>p.cost.startsWith('$')?p.cost+' for 4':p.cost;
+function forDate(p){
+ if(view!=='explore'||!p)return p;
+ const d=Number($('#when').value);
+ if(!d)return p;
+ if(p.id==='sea'&&d!==20)return {...p,name:'Sea Center on Stearns Wharf',desc:'Look for a two-spot octopus, moon jellies and sharks in the tanks above the Pacific.',hours:'10 am–5 pm · Shark feeding is on Sunday only'};
+ if(p.id==='paseo'&&d>20)return {...p,name:'Letters to Santa at Paseo Nuevo',desc:'Write a letter to Santa at the Peppermint Parlor. The Santa visits and snow ended on Sunday.',hours:d===23?'Wed 23 · Noon–7 pm':'Dec 21–22 · 11 am–7 pm',tip:'For a second stop, see the free courtyard snowfall at Hotel Californian at 5 pm.',duration:'15–30 min'};
+ return p;
+}
 function card(p){
  return '<article class="card" id="p-'+p.id+'" data-id="'+p.id+'" style="--cat:'+palette[p.cat]+'">'+art(p.art)+
  '<div class="copy"><div class="eyebrow"><span class="mini">'+ico(p.cat)+'</span>'+esc(p.area)+'</div><h3><button class="hit" data-open="'+p.id+'">'+esc(p.name)+'</button></h3><p>'+esc(p.desc)+'</p>'+
  '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div></div>'+saveButton(p)+'</article>';
 }
 function showPlace(id){
- const p=byId[id],el=$('#detail');
+ const p=forDate(byId[id]),el=$('#detail');
  if(!p)return;
  el.innerHTML='<div class="mainpic">'+art(p.art)+'<button class="close" aria-label="Close" autofocus>'+ico('close')+'</button>'+saveButton(p)+'</div><div class="info" style="--cat:'+palette[p.cat]+'">'+
  '<div class="eyebrow">'+ico(p.cat)+esc(p.area)+'</div><h2 id="placeTitle">'+esc(p.name)+'</h2>'+
@@ -70,7 +78,7 @@ function showPlace(id){
 function dist(a,b){return Math.hypot(a.pos[0]-b.pos[0],(a.pos[1]-b.pos[1])*.82)}
 $('#detail').onclose=()=>document.body.classList.remove('modal');
 $('#detail').onclick=e=>{if(e.target===$('#detail')||e.target.closest('.close'))$('#detail').close()};
-let map,markers,items=[],lastPop=null;
+let map,markers,items=[];
 function initMap(){
  if(!window.L){$('#map').innerHTML='<p>Map unavailable. Open any place for directions.</p>';return}
  map=L.map('map',{zoomControl:false,scrollWheelZoom:false,minZoom:6,maxZoom:18,zoomSnap:.5,attributionControl:true}).setView([34.416,-119.697],13);
@@ -113,7 +121,6 @@ function drawMarkers(){
   marker.bindPopup(popup,{maxWidth:245,minWidth:214,autoPanPaddingTopLeft:[16,70],autoPanPaddingBottomRight:[16,38]});
   marker.on('mouseover',()=>g.list.forEach(v=>$('#p-'+v.id)?.classList.add('highlight')));
   marker.on('mouseout',()=>g.list.forEach(v=>$('#p-'+v.id)?.classList.remove('highlight')));
-  marker.on('popupopen',()=>{lastPop=g.list.map(v=>v.id)});
   items.push({marker,list:g.list});
  }
 }
@@ -126,7 +133,7 @@ function fit(){
  if(lens==='town'&&pts.length>13)pts=pts.filter(p=>p.id!=='garden');
  const coords=pts.map(p=>p.pos);if(view==='drive')coords.push([37.335,-121.89],[34.414,-119.692]);
  map.closePopup();
- map.fitBounds(coords,{paddingTopLeft:[30,67],paddingBottomRight:[32,42],maxZoom:15,animate:false});
+ map.fitBounds(coords,{paddingTopLeft:[30,83],paddingBottomRight:[32,42],maxZoom:15,animate:false});
  drawMarkers();
  document.querySelectorAll('[data-lens]').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.lens===lens);b.hidden=!shown.some(p=>p.road=== (b.dataset.lens==='coast'))});
  $('#lens').hidden=!(shown.some(p=>p.road)&&shown.some(p=>!p.road));
@@ -151,6 +158,7 @@ function renderList(){
  if(view==='explore'){
   list=list.filter(p=>(cat==='all'||(cat==='road'?p.road:p.cat===cat))&&(!price||p.cost.startsWith('Free'))&&(!rain||p.inside)&&(!date||p.dates.includes(date))&&(!q||[p.name,p.area,p.desc,p.tip,p.address,p.hours,p.cat].join(' ').toLowerCase().includes(q)));
  }
+ list=list.map(forDate);
  shown=list;
  lens=cat==='road'||cat==='wildlife'||!list.some(p=>!p.road)||(view!=='explore'&&list.some(p=>p.road))?'coast':'town';
  const number=shown.length+' place'+(shown.length===1?'':'s');
@@ -204,7 +212,7 @@ function renderPlan(){
  topic('If the rain comes','<p>Use the Maritime Museum for a short indoor visit. MOXI and the Sea Center can fill a morning. Save the rooftop and the outdoor dinosaurs for dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button>'+aLink('https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Local forecast')+'</div>')+
  topic('Getting around','<p>On the waterfront, bring a stroller and leave the car for a few hours. Use Lot 13 for MOXI, Harbor Main for Lil’ Toot and the Chapala garage for Paseo Nuevo.</p><p>City gated lots give one free 75-minute period per day, then charge $3 per hour or part. Harbor Main charges $3.50 per hour or part. Follow posted rates during events.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://santabarbaraca.gov/things-do/waterfront/waterfront-parking/attendant-parking-system','Harbor parking')+'</div>')+
  topic('A few useful extras','<p>Pack socks for the MOXI roof, binoculars for seals and monarchs, layers for the pier and a spare outfit for sand play. There are no toilets at the seal overlook.</p><p>Save favorites with the heart, then share a link from Saved. Saved places stay in this browser. Anyone with a shared link can see just that selection.</p>')+
- topic('About this guide','<p>Checked Dec 14, 2026. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Tiles by CARTO. Set in DM Sans and Fraunces.</p>')+'</div>';
+ topic('About this guide','<p>Checked Dec 14, 2026. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
  shown=[];syncLayout();
 }
 function clean(){
@@ -238,6 +246,7 @@ $('#switch').onclick=()=>{
  mobileMap=!mobileMap;syncLayout();$('#layout').scrollIntoView({block:'start'});
 };
 document.addEventListener('click',e=>{
+ if(e.target.closest('header a')?.hash===location.hash)window.scrollTo(0,0);
  const b=e.target.closest('button');if(!b)return;
  const v=b.dataset;
  if(v.open){showPlace(v.open);return}

@@ -18,7 +18,7 @@ revels|20|holidays|The Christmas Revels|Lobero Theatre|34.42145|-119.69968|From 
 farm|19|holidays|Lane Farms Christmas Patch|Goleta|34.43416|-119.80204|Free|30–45 min|Dec 19–23 · 10 am–6 pm|Find the farm animals, tractors and corn maze among the Christmas trees.|Wednesday is the final day. Go when it opens, then head north for lunch near Pismo Beach. Skip this if the drive home needs an early start.|Entrance and parking are at the produce stand on South Walnut Lane.|Lane Farms, 308 S Walnut Lane, Santa Barbara, CA|https://www.lanefarmssb.com/christmas-patch/
 market|21|food|Tuesday farmers’ market|State Street|34.41868|-119.69773|Free entry|30–45 min|Tue 22 · 3–6:30 pm|Choose citrus, fresh bread and picnic supplies from local growers on lower State Street.|After the harbor cruise, walk a few blocks of the market and let the kids choose a fruit to try. Bring a tote for breakfast supplies.|Market on the 600–800 blocks of State. Use a downtown garage or walk from Paseo Nuevo.|700 State Street, Santa Barbara, CA|https://www.sbfarmersmarket.org/||22
 shore|9|outdoors|Shoreline Park|The Mesa|34.39666|-119.70652|Free|40–60 min|Daylight|Follow the grassy bluff path past picnic tables to a playground made for ages two to five.|Take binoculars to the whale lookout and search for spouts. Stay on the upper path with a stroller. There are stairs down to the sand and restrooms in the park.|Small lots at either end of the lawn. Check the signs for limits.|Shoreline Park, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/parks/shoreline-park
-sand|22|outdoors|Leadbetter Beach|Waterfront|34.40091|-119.69731|Free|45–90 min|Daylight|Build castles, watch beginner surfers and plan a picnic on the lawn.|For a short afternoon, make a little harbor in the sand and give the boats names. Outdoor showers and restrooms make cleanup easier.|The adjacent public beach lot costs $3.50 per hour, up to $20 daily.|Leadbetter Beach, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/beaches/leadbetter-beach
+sand|22|outdoors|Leadbetter Beach & tide pools|Waterfront|34.40091|-119.69731|Free|45–60 min|Sun 20 · 12:30–1:25 pm · Low at 1:16 pm (−0.3 ft)|Walk west along the sand toward the rocky point. Look for tiny crabs and sea anemones in shallow pools on the beach side.|Bring a picnic and grippy, closed-toe shoes. Stay close to the kids, watch the waves and leave animals in place. If waves cover the rocks, stick to the lawn. Skip ocean play in rain and for at least three days afterward. If it stays dry, other lows are Mon 21 at 2:01 pm (−1.0 ft) and Tue 22 at 2:45 pm (−1.5 ft), during the cruise.|Use the paid lot beside the beach. There are restrooms, outdoor showers and a grassy picnic area. No bluff stairs needed.|Leadbetter Beach, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/beaches/leadbetter-beach
 castle|10|outdoors|Kids’ World playground|Alameda Park|34.42873|-119.70505|Free|30–60 min|Daylight|Race through the wooden castle and look for handprints left by local children.|The big wooden towers and slides can keep the kids busy after a courthouse visit. Pair with the quieter garden across the street.|Use signed street parking around Alameda Park. Picnic areas and restrooms nearby.|Kids World Playground, Alameda Park, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/parks/kids-world-playground
 pond|11|outdoors|Alice Keck Park Memorial Garden|Upper East|34.42929|-119.70611|Free|20–40 min|Daylight|Slow down by the pond and gazebo on a short loop through the garden.|Turn the walk into a little scavenger hunt. Find three different leaf shapes and a reflection in the water. Cross the street for Kids’ World.|Use the same signed street spaces as Alameda Park.|Alice Keck Park Memorial Garden, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/parks/alice-keck-park-memorial-garden
 alley|32|food|On the Alley|Harbor|34.40379|-119.69345|Counter service|30–45 min|From 6:30 am · Until 8 pm Sat, 7 pm Sun–Wed|Pick up fish tacos for the grown-ups and a burger with tots for the kids by the boats.|Grab an outdoor bench for lunch. The boat dock and Maritime Museum are just around the corner, so you can keep the same parking space.|Harbor Main lot. Allow $3.50 for each hour or part of one.|On the Alley, 117 Harbor Way, Santa Barbara, CA|https://www.onthealley.com/menu
@@ -39,6 +39,7 @@ caves|30|road|Dinosaur Caves Park|Pismo Beach|35.154192|-120.665782|Free|25–45
 });
 const byId=Object.fromEntries(spots.map(s=>[s.id,s]));
 const more={
+ sand:['Tides & surf','https://sbsavvy.com/visit/do/tide-pools/'],
  sea:['Shark Sunday details','https://santabarbaraca.com/events/shark-sundays/'],
  dinos:['Chumash Basketry','https://www.sbnature.org/visit/calendar/9392/chumash-basketry-art-life-reopens-in-auditorium'],
  moxi:['Sock skating','https://moxi.org/calendar/seaside-sock-skating/'],
@@ -59,18 +60,18 @@ const days=[
  ['1:30 pm','otters','Walk to the South T-Pier or drive to the rock. Aim to leave town by 2 for a late-afternoon arrival.'],
  ['6 pm','paseo','If there’s energy left after unpacking, try the early snowfall. Sunday is the fallback.']
  ],['barn','cambria','pizza']],
- ['Sunday','The wharf & a little snow',0,'Keep the morning on foot. The shark feeding starts at 11:30, and tonight is the last snow show at Paseo Nuevo.',[
+ ['Sunday','Sharks, tide pools & snow',0,'Pack lunch for the beach. The shark feeding starts at 11:30, low tide is at 1:16 and tonight is the last snow show at Paseo Nuevo.',[
  ['10 am','arts','Browse the artisan stalls along Cabrillo Boulevard, walking toward the pier.'],
  ['11:15 am','sea','Arrive a little before the feeding. Visit the jellyfish and circle back to Shark Cove after 12:05.'],
- ['1 pm','wharf','Have lunch on the waterfront, then head back for a rest.'],
+ ['12:30 pm','sand','Picnic by the beach, then walk west to look for crabs before the water rises. If the surf is rough, head to the playground at Shoreline Park. Leave time for a rest afterward.'],
  ['3 pm','paseo','Santa leaves at 4 and the makers’ market closes at 5. Eat early nearby and catch the 6 pm snow.']
- ],['ballet','revels','chase','scoop']],
+ ],['wharf','shore','ballet','revels','chase','scoop']],
  ['Monday','Dinosaurs & lanterns',2,'Start with the creek trail and indoor exhibits. Leave a long gap for a quiet afternoon before the lights come on.',[
  ['10 am','dinos','Explore the oak woodland and see the Chumash basketry exhibition on its reopening day.'],
  ['12:30 pm','tacos','Take a lunch break at the Public Market and leave the next couple of hours open.'],
  ['3 pm','court','If everyone is rested, head up the tower to look for the pier and the islands.'],
  ['5 pm','lights','Go at opening for the lanterns and optional train. Pick the free courtyard snow instead for a shorter evening.']
- ],['snow','garden','zoo','castle']],
+ ],['sand','snow','garden','zoo','castle']],
  ['Tuesday','Science & a harbor cruise',15,'Pack socks for the roof deck and a warm layer for the boat. Leave a lunch break between the two.',[
  ['9 am','moxi','Toddler Tuesday runs until noon. Try the sound exhibits and head upstairs after 10 for sock skating.'],
  ['12:30 pm','alley','Eat by the water, look at the boats and take a stroller break.'],

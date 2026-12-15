@@ -76,10 +76,15 @@ function initMap(){
  map=L.map('map',{zoomControl:false,scrollWheelZoom:false,minZoom:6,maxZoom:18,zoomSnap:.5,attributionControl:true}).setView([34.416,-119.697],13);
  map.attributionControl.setPrefix(false);
  L.control.zoom({position:'bottomright'}).addTo(map);
- const base=L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png',{subdomains:'abcd',maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+ const base=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
  let errors=0,loaded=0;
- base.on('tileload',()=>loaded++);
- base.on('tileerror',()=>{if(++errors===5&&!loaded){base.remove();L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map)}});
+ base.on('tileload',()=>{loaded++;$('#mapHint').hidden=true});
+ base.on('tileerror',()=>{
+   if(++errors>=4&&!loaded){
+    $('#mapHint').textContent='The street map is unavailable. Open a place for directions.';
+    $('#mapHint').hidden=false;
+   }
+ });
  markers=L.layerGroup().addTo(map);
  map.on('zoomend',drawMarkers);
  map.on('popupopen',e=>{

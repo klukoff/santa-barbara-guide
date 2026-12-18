@@ -80,3 +80,22 @@ button.mealPlace:hover{color:var(--wine)}
  .checkHead h3{font-size:21px}.amount{font-size:13px}
  .mealLinks{gap:4px 12px}
 }
+
+.surfLink{display:flex;align-items:center;gap:8px;color:var(--wine);font-size:14px;font-weight:700;padding-top:16px;text-decoration:none}
+.surfLink:hover{text-decoration:underline}
+.surfLink svg{flex:none;width:18px;height:18px}
+.playBreak,.coastNote{border-radius:16px;padding:17px 19px 12px;margin:20px 0}
+.playBreak{background:#eaf2e8}
+.coastNote{background:#fcf0df}
+.coastNote .location{font-size:11px;color:#914223}
+.story .coastNote h3,.story .playBreak h3{font-size:21px;margin:5px 0 7px}
+.story .coastNote p,.story .playBreak p{font-size:15px;margin:5px 0}
+.coastNote .mealLinks{gap:0 14px}
+@media(min-width:821px) and (max-width:1080px){.mast nav{gap:14px}.mast nav a{font-size:14px}}
+@media(max-width:580px){
+ .mast nav a[aria-label=Playgrounds] span{display:none}
+ .mast nav a{font-size:clamp(11px,3.2vw,14px)}
+ .surfLink{font-size:12px;gap:5px;padding-top:12px}
+ .playBreak,.coastNote{padding:14px 15px 10px}
+}
+@media(max-width:370px){.mast nav{gap:3px}.mast nav a{font-size:10.5px}}

@@ -28,7 +28,8 @@ const names={all:'All places',holidays:'Holidays',museums:'Museums',outdoors:'Ou
 const palette={all:'#165452',holidays:'#b34533',museums:'#645499',outdoors:'#087292',wildlife:'#38754b',food:'#a65c14',road:'#8d513a'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const aLink=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' '+ico('arrow')+'</a>';
-const mapLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.address);
+const playPins={chase:'ChIJ7cJp8pET6YARpgrjpv2rM2c',castle:'ChIJA3i5YoYU6YAR27oRLbl_THs',shore:'ChIJcxP_nwcV6YAR_wkjyiaUBU8',tomol:'ChIJsX4S59kO6YARfGBEcJQjeCY'};
+const mapLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.address)+(playPins[p.id]?'&query_place_id='+playPins[p.id]:'');
 const pics=p=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.name+' '+p.area+' California');
 function art(n,cls=''){
  return '<span aria-hidden="true" class="art '+cls+'" style="--image:url(assets/'+['places','events','coast'][Math.floor(n/12)]+'.jpg);--x:'+n%4*100/3+'%;--y:'+Math.floor(n%12/4)*50+'%"></span>';
@@ -135,7 +136,7 @@ function fit(){
  let pts=shown.filter(p=>lens==='coast'||!p.road);
  if(!pts.length){lens='coast';pts=shown}
  if(lens==='town'&&pts.length>4&&pts.some(p=>p.id==='farm'))pts=pts.filter(p=>p.id!=='farm');
- if(view==='explore'&&lens==='town'&&cat==='all'&&pts.length>6&&!$('#query').value)pts=pts.filter(p=>!['coal','carp'].includes(p.id));
+ if(view==='explore'&&lens==='town'&&cat==='all'&&pts.length>6&&!$('#query').value)pts=pts.filter(p=>!['coal','carp','fortuna','wallis','tomol'].includes(p.id));
  if(lens==='town'&&pts.length>13)pts=pts.filter(p=>p.id!=='garden');
  const coords=pts.map(p=>p.pos);if(view==='drive')coords.push([37.335,-121.89],[34.414,-119.692]);
  map.closePopup();
@@ -252,14 +253,59 @@ function renderFood(section){
  $('#results').innerHTML=body;syncLayout();
 }
 
+const playAreas=[
+ ['town','In town','Start with the castle at Kids’ World. For a shorter outing from West Beach, try the shipwreck by the lagoon. The first three stops are free.', ['castle','chase','shore','garden']],
+ ['nearby','Nearby','Pick Wallis for a picnic on the way back from Goleta, Fortuna if parked in Isla Vista, or Tomol for a Carpinteria day.', ['wallis','fortuna','tomol']],
+ ['drive','Road stops','Stop under the oaks in Paso Robles on the way down. Save the dinosaur eggs for the ride home. Only use the bayside park if access is dry and open.', ['paso','tidelands','caves']]
+];
+function renderPlaygrounds(section){
+ const [tab,,lead,ids]=playAreas.find(t=>t[0]===section)||playAreas[0];
+ $('#intro').innerHTML=heading('Outdoor play · Ages 3 &amp; 5','Playgrounds worth a stop',lead)+
+ '<div class="foodTabs" role="navigation" aria-label="Playgrounds by area">'+playAreas.map(([id,label])=>'<a href="#playgrounds'+(id==='town'?'':'/'+id)+'"'+(id===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
+ shown=ids.map(id=>byId[id]);lens=tab==='drive'?'coast':'town';
+ $('#results').innerHTML=shown.map(card).join('');
+ syncLayout();
+}
+const playDays=[
+ ['/drive','Start with {paso} before turning west. For a pirate ship after lunch, swap the otter stop for {tidelands} only if the waterfront is clear and dry.'],
+ ['/nearby','If surf rules out the reef, have your picnic at {wallis}. If you parked near Camino Majorca, walk up to {fortuna} for a spin on the merry-go-round.'],
+ ['','Give {castle} 45 minutes instead of the tower. Start in the little kids’ area, then see who can find the handprints. Save time for a rest before the zoo.'],
+ ['','If the wind is light, walk to {chase} after MOXI and before lunch. For a quieter outing on a calm day, try the small slides at {shore}.'],
+ ['/drive','Look for three dinosaur eggs at {caves} after the butterflies. If the bluff is windy, keep going to {paso} for a break under the oaks.']
+];
+function dailyPlay(n){
+ const [where,note]=playDays[n];
+ return '<section class="playBreak"><h3>Playground break</h3><p>'+mealText(note)+'</p><div class="mealLinks"><a href="#playgrounds'+where+'">Playground map '+ico('right')+'</a></div></section>';
+}
+const forecasts={
+ surf:['https://tgftp.nws.noaa.gov/data/raw/fz/fzus56.klox.srf.lox.txt','Local surf'],
+ hazard:['https://tgftp.nws.noaa.gov/data/raw/wh/whus46.klox.cfw.lox.txt','Coastal alerts'],
+ channel:['https://tgftp.nws.noaa.gov/data/forecasts/marine/coastal/pz/pzz650.txt','Channel forecast'],
+ local:['https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Santa Barbara'],
+ water:['https://www.sbck.org/our-work/field-work/beach-water-quality/','Water quality'],
+ rain:['https://www.independent.com/posts/general-rain-advisory-for-countywide-beaches-17','County rain advice'],
+ roads:['https://quickmap.dot.ca.gov/','Road conditions']
+};
+const weatherDays=[
+ ['High surf at the coastal stops','The advisory for San Luis Obispo County calls for 14–20 ft breakers through Sunday at 6 pm. Stick to the elevated seal overlook. Skip beaches, jetties and low harbor paths. Stay on US-101 if coastal access is poor.',['hazard','roads']],
+ ['Decide before leaving for the reef','Look up Santa Barbara County Southeastern Coast in the surf forecast. Skip the reef for a local hazard, rough sets, a wet escape route or any rain in the last three days. In doubt, stay for shark feeding and picnic inland.',['surf','hazard','water']],
+ ['Cool and gusty','Rain is likely overnight into Monday. Expect highs around 60°F. Bring warm layers for the lights and check for wind closures before heading to the zoo.',['local']],
+ ['Check before boarding','A gale watch covers the Santa Barbara Channel through Tuesday evening. Confirm with the operator first. If it rained Sunday night or Monday, skip the reef even at low tide.',['channel','hazard']],
+ ['Dry drive expected','Coastal flooding is still possible around morning high tide. Check US-101, avoid low waterfront lots and stay off the rocks in Pismo.',['roads','hazard']]
+];
+function forecastLinks(ids){return '<div class="mealLinks">'+ids.map(id=>aLink(...forecasts[id])).join('')+'</div>'}
+function weatherNote(n){
+ const [title,tip,links]=weatherDays[n];
+ return '<aside class="coastNote"><div class="location">Forecast · Dec 17</div><h3>'+title+'</h3><p>'+tip+'</p>'+forecastLinks(links)+'</aside>';
+}
 function renderDays(){
  const [day,title,img,hint,route,alts]=days[curDay];
  $('#intro').innerHTML=heading('December 19–23, 2026','Five days on the coast','One main outing each morning, time for a rest and a few ways to change course.')+
  '<div class="dateTabs">'+days.map(([d],i)=>'<button data-day="'+i+'" aria-pressed="'+(curDay===i)+'">'+d.slice(0,3)+' <strong>'+(19+i)+'</strong></button>').join('')+'</div>';
- $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p><ol>'+route.map(([time,id,note,label])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(label||byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p>'+(id==='coal'&&label?reefParking():'')+'</div></li>').join('')+'</ol>'+
- dailyFood(curDay)+'<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
- const meals=mealDays[curDay].flatMap(([,note])=>Array.from(note.matchAll(/\{([a-z]+)\}/g),m=>byId[m[1]]));
- shown=[...new Set([...route.map(r=>byId[r[1]]),...meals])];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
+ $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p>'+weatherNote(curDay)+'<ol>'+route.map(([time,id,note,label])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(label||byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p>'+(id==='coal'&&label?reefParking():'')+'</div></li>').join('')+'</ol>'+
+ dailyPlay(curDay)+dailyFood(curDay)+'<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
+ const extras=[...mealDays[curDay],playDays[curDay]].flatMap(([,note])=>Array.from(note.matchAll(/\{([a-z]+)\}/g),m=>byId[m[1]]));
+ shown=[...new Set([...route.map(r=>byId[r[1]]),...extras])];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
 }
 function roadLink(){
  const line=roads[road],sj='San Jose, CA',sb='Santa Barbara, CA',out=road!==3;
@@ -269,21 +315,23 @@ function renderDrive(){
  $('#intro').innerHTML=heading('San Jose to Santa Barbara','Pick a drive','Driving estimates exclude stops and traffic. The elephant seal overlook is north of Cambria, about an extra hour of driving compared with Morro Bay alone.')+
  '<div class="dateTabs routes">'+roads.map(([name,time],i)=>'<button data-road="'+i+'" aria-pressed="'+(road===i)+'">'+esc(name)+'<small>'+time+'</small></button>').join('')+'</div>';
  const [name,time,hint,stops]=roads[road];
- $('#results').innerHTML='<article class="story">'+art(23,'cover')+'<div class="storybody"><div class="location">About '+time+' of driving</div><h2>'+esc(name)+'</h2><p>'+esc(hint)+'</p><div class="actions">'+aLink(roadLink(),'Open driving route','primary')+aLink('https://quickmap.dot.ca.gov/','Road conditions')+'</div><h3>Optional stops in order</h3>'+stops.map(stopLink).join('')+'<p class="small">Choose a couple of breaks. The map shows places to stop. Open the driving route for roads and current travel times.</p></div></article>';
+ $('#results').innerHTML='<article class="story">'+art(23,'cover')+'<div class="storybody"><div class="location">About '+time+' of driving</div><h2>'+esc(name)+'</h2><p>'+esc(hint)+'</p>'+weatherNote(road===3?4:0)+'<div class="actions">'+aLink(roadLink(),'Open driving route','primary')+'</div><h3>Optional stops in order</h3>'+stops.map(stopLink).join('')+'<p class="small">Choose a couple of breaks. The map shows places to stop. Open the driving route for roads and current travel times.</p></div></article>';
  shown=stops.map(id=>byId[id]);lens='coast';syncLayout();
 }
 function renderPlan(){
  $('#intro').innerHTML=heading('Practical notes','Plan ahead','The weekend has the most holiday events. Keep one afternoon open for the weather or an extra hour by the water.');
  const topic=(label,body)=>'<article class="note"><h3>'+label+'</h3>'+body+'</article>';
  $('#results').innerHTML='<div class="notes">'+
+ topic('Coastal weather · Dec 17 update','<p><strong>Saturday</strong> · San Luis Obispo County faces 14–20 ft breakers through Sunday evening. Use elevated overlooks only. Goleta and Santa Barbara are in a different surf zone.</p><p><strong>Sunday</strong> · Check the Southeastern Coast forecast before heading to the reef. Skip it for local warnings, waves reaching the rocks or no dry way back.</p><p><strong>Monday through Wednesday</strong> · After likely Sunday night rain, expect colder air, gusts and high morning tides. Avoid low parking lots and paths. Keep out of ocean and creek water during rain and for at least three days after.</p>'+forecastLinks(['surf','hazard','channel','rain']))+
+ topic('Playgrounds for two ages','<p>Try the castle on Monday, the shipwreck after MOXI or a treehouse picnic in Goleta if the ocean is rough.</p>'+stopLink('castle')+stopLink('chase')+stopLink('wallis')+'<div class="mealLinks"><a href="#playgrounds">Playground map</a><a href="#playgrounds/drive">Road stops</a></div>')+
  topic('Food &amp; groceries','<p>Pick up dinner and breakfast staples on West Montecito Street. Pack sandwiches for Sunday’s picnic and save a loaf for the drive home.</p><div class="mealLinks"><a href="#food">Food map</a><a href="#food/meals">Meal plan</a><a href="#food/groceries">Grocery checklist</a></div>')+
- topic('Sunday parking &amp; tide pools','<p>Aim for 11:45 am at UCSB Lot 45. Take the left fork at the palm and buy a permit before walking south to Sands Beach. Picnic before exploring the reef from 12:40 to 1:40 pm.</p>'+reefParking()+stopLink('coal')+stopLink('carp'))+
- topic('Reserve first','<p>Choose between Tuesday’s 2:45 pm cruise and a second trip to the reef before buying tickets. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
+ topic('Sunday parking &amp; tide pools','<p>If seas are calm and access is safe, aim for 11:45 am at UCSB Lot 45. Take the left fork at the palm and buy a permit before walking south to Sands Beach. Picnic before exploring the reef from 12:40 to 1:40 pm.</p>'+reefParking()+stopLink('coal')+stopLink('carp'))+
+ topic('Reserve first','<p>Check Tuesday’s marine forecast with the cruise operator before buying tickets. A gale watch covers the channel through that evening. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
  topic('Holiday timing','<p>Santa’s final weekend at Paseo Nuevo is Dec 19–20. After that, try the nightly Hotel Californian snowfall at 5. Zoo lights require their own ticket and run rain or shine.</p>'+['paseo','snow','lights'].map(stopLink).join(''))+
  topic('If the rain comes','<p>Use the Maritime Museum for a short indoor visit. MOXI and the Sea Center can fill a morning. Save the rooftop and the outdoor dinosaurs for dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button>'+aLink('https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Local forecast')+'</div>')+
  topic('Getting around','<p>On the waterfront, bring a stroller and leave the car for a few hours. Use Lot 13 for MOXI, Harbor Main for Lil’ Toot and the Chapala garage for Paseo Nuevo.</p><p>City gated lots give one free 75-minute period per day, then charge $3 per hour or part. Harbor Main charges $3.50 per hour or part. Follow posted rates during events.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://santabarbaraca.gov/things-do/waterfront/waterfront-parking/attendant-parking-system','Harbor parking')+'</div>')+
  topic('A few useful extras','<p>Pack socks for the MOXI roof, binoculars for seals and monarchs, layers for the pier and a spare outfit for sand play. There are no toilets at the seal overlook.</p><p>Save favorites with the heart, then share a link from Saved. Saved places stay in this browser. Anyone with a shared link can see just that selection.</p>')+
- topic('About this guide','<p>Outings checked Dec 14, 2026. Food and walking routes checked Dec 17. Walks start in West Beach and use Google Maps estimates for adults. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
+ topic('About this guide','<p>Outings checked Dec 14, 2026. Food, walking routes, playgrounds and forecasts checked Dec 17. Weather notes are a snapshot. Follow the linked forecasts and posted closures. Walks start in West Beach and use Google Maps estimates for adults. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
  shown=[];syncLayout();
 }
 function clean(){
@@ -292,7 +340,7 @@ function clean(){
 function page(){
  if($('#detail').open)$('#detail').close();
  const parts=location.hash.slice(1).split('/');
- view=['explore','drive','days','food','plan','saved','shared'].includes(parts[0])?parts[0]:'explore';
+ view=['explore','drive','days','food','playgrounds','plan','saved','shared'].includes(parts[0])?parts[0]:'explore';
  shareIds=[...new Set((parts[1]||'').split(',').filter(id=>Object.hasOwn(byId,id)))];
  curDay=Number.isInteger(+parts[1])&&+parts[1]>=19&&+parts[1]<=23?+parts[1]-19:0;
  mobileMap=false;
@@ -300,6 +348,7 @@ function page(){
  $('#intro').innerHTML='';$('#subtitle').innerHTML='';$('#intro').hidden=view==='explore';
  document.querySelectorAll('header a:not(.brand)').forEach(b=>b.setAttribute('aria-current',b.hash==='#'+view?'page':'false'));
  if(view==='food')renderFood(parts[1]);
+ else if(view==='playgrounds')renderPlaygrounds(parts[1]);
  else if(view==='days')renderDays();
  else if(view==='drive')renderDrive();
  else if(view==='plan')renderPlan();

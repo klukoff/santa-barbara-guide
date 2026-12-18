@@ -66,14 +66,14 @@ function forDate(p){
 function card(p){
  return '<article class="card" id="p-'+p.id+'" data-id="'+p.id+'" style="--cat:'+palette[p.cat]+'">'+art(p.art)+
  '<div class="copy"><div class="eyebrow"><span class="mini">'+ico(p.cat)+'</span>'+esc(p.area)+'</div><h3><button class="hit" data-open="'+p.id+'">'+esc(p.name)+'</button></h3><p>'+esc(p.desc)+'</p>'+
- '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div></div>'+saveButton(p)+'</article>';
+ facts(p)+'</div>'+saveButton(p)+'</article>';
 }
 function showPlace(id){
  const p=forDate(byId[id]),el=$('#detail');
  if(!p)return;
  el.innerHTML='<div class="mainpic">'+art(p.art)+'<button class="close" aria-label="Close" autofocus>'+ico('close')+'</button>'+saveButton(p)+'</div><div class="info" style="--cat:'+palette[p.cat]+'">'+
  '<div class="eyebrow">'+ico(p.cat)+esc(p.area)+'</div><h2 id="placeTitle">'+esc(p.name)+'</h2>'+
- '<div class="facts">'+ico('time')+p.duration+' <i></i> '+cost(p)+'</div>'+
+ facts(p)+(walks[id]?'<p class="walkNote">From West Beach at an adult pace. Allow '+esc(p.duration)+' here.</p>':'')+
  '<p>'+esc(p.desc)+'</p><div class="hours">'+ico('calendar')+'<strong>'+esc(p.hours)+'</strong></div><p>'+esc(p.tip)+'</p>'+
  '<h4>Getting there</h4><p>'+esc(p.park)+'</p>'+(id==='coal'?reefParking():'')+'<div class="actions">'+(id==='coal'?'':aLink(mapLink(p),'Directions','primary'))+aLink(p.url,'Official site')+(more[id]?aLink(more[id][1],more[id][0]):'')+aLink(pics(p),'Photos')+'</div>'+
  '<div class="near"><h4>Nearby</h4>'+spots.filter(q=>q.id!==p.id&&q.road===p.road).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,2).map(q=>'<button data-open="'+q.id+'">'+esc(q.name)+' '+ico('right')+'</button>').join('')+'</div></div>';
@@ -121,7 +121,7 @@ function drawMarkers(){
  for(const g of groups){
   const [p]=g.list,num=g.list.length;
   const marker=L.marker(p.pos,{title:num>1?num+' places near '+p.area:p.name,icon:L.divIcon({className:'',html:'<span class="pin '+(num>1?'cluster':'')+'" style="--color:'+palette[p.cat]+'">'+(num>1?num:ico(p.cat))+'</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-17]})});
-  const popup='<div class="choices">'+g.list.map(v=>'<button data-open="'+v.id+'">'+art(v.art)+'<span>'+esc(v.name)+'<small>'+v.duration+' · '+cost(v)+'</small></span></button>').join('')+'</div>';
+  const popup='<div class="choices">'+g.list.map(v=>'<button data-open="'+v.id+'">'+art(v.art)+'<span>'+esc(v.name)+'<small>'+(walkLabel(v.id)||v.duration)+' · '+cost(v)+'</small></span></button>').join('')+'</div>';
   marker.addTo(markers);
   marker.bindPopup(popup,{maxWidth:245,minWidth:214,autoPanPaddingTopLeft:[16,70],autoPanPaddingBottomRight:[16,38]});
   marker.on('mouseover',()=>g.list.forEach(v=>$('#p-'+v.id)?.classList.add('highlight')));
@@ -168,7 +168,7 @@ function renderList(){
  shown=list;
  lens=cat==='road'||cat==='wildlife'||!list.some(p=>!p.road)||(view!=='explore'&&list.some(p=>p.road))?'coast':'town';
  const number=shown.length+' place'+(shown.length===1?'':'s');
- $('#subtitle').innerHTML='<div aria-live="polite"><strong>'+number+'</strong><span> · Prices for 2 adults and 2 kids unless marked</span></div>'+(view==='explore'&&(count||cat!=='all')?'<button data-action="clear">Clear filters</button>':'');
+ $('#subtitle').innerHTML='<div aria-live="polite"><strong>'+number+'</strong><span> · Prices for 2 adults and 2 kids unless marked</span></div>'+(view==='explore'&&(count||cat!=='all')?(cat==='food'?'<a href="#food">Food map &amp; groceries</a>':'')+'<button data-action="clear">Clear filters</button>':'');
  $('#results').innerHTML=list.length?list.map(card).join(''):view==='saved'?empty('Start a shortlist','Tap the heart on a place to keep it on this device.'):empty('No matching places','Try a different day, or remove a filter.');
  if(view==='saved')$('#shareList').hidden=!list.length;
  syncLayout();
@@ -185,18 +185,81 @@ function syncLayout(){
 }
 function stopLink(id){
  const p=byId[id];
- return '<button class="stop" data-open="'+id+'">'+art(p.art)+'<span><b>'+esc(p.name)+'</b><small>'+cost(p)+' · '+p.duration+'</small></span>'+ico('right')+'</button>';
+ return '<button class="stop" data-open="'+id+'">'+art(p.art)+'<span><b>'+esc(p.name)+'</b><small>'+cost(p)+' · '+(walkLabel(p.id)||p.duration)+'</small></span>'+ico('right')+'</button>';
 }
 function heading(kicker,title,subtitle){
  return '<div class="topcopy"><div class="location"><i></i>'+kicker+'</div><h2>'+title+'</h2><p>'+subtitle+'</p></div>';
 }
+function walkLabel(id){
+ const n=walks[id];
+ return n?n+' min walk':'';
+}
+function facts(p){
+ return '<div class="facts">'+(walks[p.id]?'<span class="walk">'+ico('pin')+' '+walkLabel(p.id)+'</span>':ico('time')+p.duration)+' <i></i> '+cost(p)+'</div>';
+}
+function mealText(note){
+ return esc(note).replace(/\{([a-z]+)\}/g,(_,id)=>{
+  const p=byId[id];
+  return '<button class="mealPlace" data-open="'+id+'">'+esc(p.name)+'</button>'+(walks[id]?' <span class="mealWalk">('+walks[id]+' min)</span>':'');
+ });
+}
+function mealBlock(n){
+ return '<dl class="meals">'+mealDays[n].map(([meal,note])=>'<div><dt>'+meal+'</dt><dd>'+mealText(note)+'</dd></div>').join('')+'</dl>';
+}
+function dailyFood(n){
+ return '<section class="dailyFood"><h3>Meals for '+days[n][0]+'</h3><p class="walkNote">Walks are one way from West Beach at an adult pace.</p>'+mealBlock(n)+
+ '<div class="mealLinks"><a href="#food">Food map '+ico('right')+'</a><a href="#food/groceries">Grocery checklist '+ico('right')+'</a></div></section>';
+}
+const pantryKey=KEY+'-groceries';
+const pantryItems=new Set(groceries.flatMap(group=>group.items.map(([id])=>id)));
+let checkedFood=new Set();
+try{checkedFood=new Set(JSON.parse(localStorage.getItem(pantryKey)||'[]').filter(id=>pantryItems.has(id)))}catch{}
+function groceryCount(group){
+ return group.items.filter(([id])=>checkedFood.has(id)).length+' of '+group.items.length;
+}
+function groceryList(group,index){
+ return '<section class="note grocery" aria-labelledby="list'+index+'"><div class="checkHead"><h3 id="list'+index+'">'+esc(group.title)+'</h3>'+
+ '<span class="amount" id="amount'+index+'" aria-live="polite">'+groceryCount(group)+'</span></div><p>'+esc(group.sub)+'</p>'+
+ group.items.map(([id,label])=>'<label><input type="checkbox" data-grocery="'+id+'" '+(checkedFood.has(id)?'checked':'')+'><span>'+esc(label)+'</span></label>').join('')+'</section>';
+}
+function foodChecklist(){
+ return '<div class="notes">'+groceries.map(groceryList).join('')+
+ '<article class="note"><h3>First grocery run</h3><p>Head to Santa Cruz Market for breakfast and picnic supplies. The store stays open until 9 pm. Check the hot counter earlier for tacos. Drive to Trader Joe’s if you need a larger shop.</p>'+stopLink('santacruz')+stopLink('tj')+'</article>'+
+ '<article class="note"><h3>Three easy meals</h3><p>Make toast and eggs for breakfast, then pack hummus and cucumber sandwiches for the beach. Save the tortillas and cheese for a quick dinner before the zoo lights.</p><p>Keep a cooler handy for the drive and use the microwave rice and nori for a backup meal.</p><a href="#food/meals">See the five-day menu '+ico('right')+'</a></article></div>';
+}
+document.addEventListener('change',e=>{
+ const id=e.target.dataset?.grocery;
+ if(!pantryItems.has(id))return;
+ if(e.target.checked)checkedFood.add(id);else checkedFood.delete(id);
+ groceries.forEach((g,i)=>$('#amount'+i).textContent=groceryCount(g));
+ try{localStorage.setItem(pantryKey,JSON.stringify([...checkedFood]))}catch{toast('Checklist saved for this tab only.')}
+});
+function renderFood(section){
+ const tab=['groceries','meals'].includes(section)?section:'places';
+ const tabs=[['places','Where to eat','#food'],['meals','Meal plan','#food/meals'],['groceries','Groceries','#food/groceries']];
+ const title={places:'Food near West Beach',meals:'Five days of family meals',groceries:'Grocery checklist'}[tab];
+ const lead={places:'Closest first. Walks are one way from a West Beach base at an adult pace. Allow extra time with little legs. Open a place for menus, directions and pickup options.',meals:'Breakfast, lunch and dinner around each outing. Times in parentheses are walks from West Beach at an adult pace.',groceries:'Tick items as you pack or shop. This browser remembers your checks on this device.'}[tab];
+ $('#intro').innerHTML=heading('Santa Barbara with kids',title,lead)+'<div class="foodTabs" role="navigation" aria-label="Food guide">'+tabs.map(([id,label,href])=>'<a href="'+href+'"'+(id===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
+ shown=[];lens='town';
+ let body='';
+ if(tab==='places'){
+  shown=Object.keys(walks).sort((a,b)=>walks[a]-walks[b]).map(id=>byId[id]);
+  body=shown.map(p=>card(p)).join('');
+ }else if(tab==='meals'){
+  body='<div class="notes">'+mealDays.map((_,n)=>'<article class="note"><div class="location">Dec '+(19+n)+'</div><h3>'+days[n][0]+'</h3>'+mealBlock(n)+'<a href="#days/'+(19+n)+'">Full day plan '+ico('right')+'</a></article>').join('')+
+  '<article class="note"><div class="location">Close to home</div><h3>Easy backups</h3><p>For an early dinner, try The Brewhouse. If the kids are ready to head home, grab takeout from Rudy’s or the market.</p>'+['brew','rudy','santacruz'].map(stopLink).join('')+'<div class="mealLinks"><a href="#food/groceries">Grocery checklist '+ico('right')+'</a></div></article></div>';
+ }else body=foodChecklist();
+ $('#results').innerHTML=body;syncLayout();
+}
+
 function renderDays(){
  const [day,title,img,hint,route,alts]=days[curDay];
  $('#intro').innerHTML=heading('December 19–23, 2026','Five days on the coast','One main outing each morning, time for a rest and a few ways to change course.')+
  '<div class="dateTabs">'+days.map(([d],i)=>'<button data-day="'+i+'" aria-pressed="'+(curDay===i)+'">'+d.slice(0,3)+' <strong>'+(19+i)+'</strong></button>').join('')+'</div>';
  $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p><ol>'+route.map(([time,id,note,label])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(label||byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p>'+(id==='coal'&&label?reefParking():'')+'</div></li>').join('')+'</ol>'+
- '<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
- shown=[...new Set(route.map(r=>byId[r[1]]))];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
+ dailyFood(curDay)+'<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
+ const meals=mealDays[curDay].flatMap(([,note])=>Array.from(note.matchAll(/\{([a-z]+)\}/g),m=>byId[m[1]]));
+ shown=[...new Set([...route.map(r=>byId[r[1]]),...meals])];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
 }
 function roadLink(){
  const line=roads[road],sj='San Jose, CA',sb='Santa Barbara, CA',out=road!==3;
@@ -213,13 +276,14 @@ function renderPlan(){
  $('#intro').innerHTML=heading('Practical notes','Plan ahead','The weekend has the most holiday events. Keep one afternoon open for the weather or an extra hour by the water.');
  const topic=(label,body)=>'<article class="note"><h3>'+label+'</h3>'+body+'</article>';
  $('#results').innerHTML='<div class="notes">'+
+ topic('Food &amp; groceries','<p>Pick up dinner and breakfast staples on West Montecito Street. Pack sandwiches for Sunday’s picnic and save a loaf for the drive home.</p><div class="mealLinks"><a href="#food">Food map</a><a href="#food/meals">Meal plan</a><a href="#food/groceries">Grocery checklist</a></div>')+
  topic('Sunday parking &amp; tide pools','<p>Aim for 11:45 am at UCSB Lot 45. Take the left fork at the palm and buy a permit before walking south to Sands Beach. Picnic before exploring the reef from 12:40 to 1:40 pm.</p>'+reefParking()+stopLink('coal')+stopLink('carp'))+
  topic('Reserve first','<p>Choose between Tuesday’s 2:45 pm cruise and a second trip to the reef before buying tickets. The Sunday ballet is an alternative to a long afternoon outdoors. Garden visits require a reservation.</p>'+['boat','ballet','garden'].map(stopLink).join(''))+
  topic('Holiday timing','<p>Santa’s final weekend at Paseo Nuevo is Dec 19–20. After that, try the nightly Hotel Californian snowfall at 5. Zoo lights require their own ticket and run rain or shine.</p>'+['paseo','snow','lights'].map(stopLink).join(''))+
  topic('If the rain comes','<p>Use the Maritime Museum for a short indoor visit. MOXI and the Sea Center can fill a morning. Save the rooftop and the outdoor dinosaurs for dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button>'+aLink('https://forecast.weather.gov/MapClick.php?lat=34.42&lon=-119.70','Local forecast')+'</div>')+
  topic('Getting around','<p>On the waterfront, bring a stroller and leave the car for a few hours. Use Lot 13 for MOXI, Harbor Main for Lil’ Toot and the Chapala garage for Paseo Nuevo.</p><p>City gated lots give one free 75-minute period per day, then charge $3 per hour or part. Harbor Main charges $3.50 per hour or part. Follow posted rates during events.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://santabarbaraca.gov/things-do/waterfront/waterfront-parking/attendant-parking-system','Harbor parking')+'</div>')+
  topic('A few useful extras','<p>Pack socks for the MOXI roof, binoculars for seals and monarchs, layers for the pier and a spare outfit for sand play. There are no toilets at the seal overlook.</p><p>Save favorites with the heart, then share a link from Saved. Saved places stay in this browser. Anyone with a shared link can see just that selection.</p>')+
- topic('About this guide','<p>Checked Dec 14, 2026. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
+ topic('About this guide','<p>Outings checked Dec 14, 2026. Food and walking routes checked Dec 17. Walks start in West Beach and use Google Maps estimates for adults. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
  shown=[];syncLayout();
 }
 function clean(){
@@ -228,14 +292,15 @@ function clean(){
 function page(){
  if($('#detail').open)$('#detail').close();
  const parts=location.hash.slice(1).split('/');
- view=['explore','drive','days','plan','saved','shared'].includes(parts[0])?parts[0]:'explore';
+ view=['explore','drive','days','food','plan','saved','shared'].includes(parts[0])?parts[0]:'explore';
  shareIds=[...new Set((parts[1]||'').split(',').filter(id=>Object.hasOwn(byId,id)))];
  curDay=Number.isInteger(+parts[1])&&+parts[1]>=19&&+parts[1]<=23?+parts[1]-19:0;
  mobileMap=false;
  $('#hero').hidden=view!=='explore';$('#tools').hidden=view!=='explore';
  $('#intro').innerHTML='';$('#subtitle').innerHTML='';$('#intro').hidden=view==='explore';
  document.querySelectorAll('header a:not(.brand)').forEach(b=>b.setAttribute('aria-current',b.hash==='#'+view?'page':'false'));
- if(view==='days')renderDays();
+ if(view==='food')renderFood(parts[1]);
+ else if(view==='days')renderDays();
  else if(view==='drive')renderDrive();
  else if(view==='plan')renderPlan();
  else{

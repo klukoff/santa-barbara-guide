@@ -40,3 +40,43 @@ footer.wrap{margin-top:44px;border-top:1px solid var(--line);padding:24px 0 65px
 #mapHint{position:absolute;bottom:28px;left:12px;max-width:65%;padding:10px;background:#fffefa;font-size:13px;border-radius:10px;z-index:600}
 
 .story summary,.info summary,.note summary{cursor:pointer;color:var(--teal);font-weight:700;font-size:15px;line-height:1.4;padding:6px 0}.story details p,.info details p,.note details p{margin:10px 0}.story details,.info details,.note details{border-left:3px solid #aac6bc;padding-left:12px;margin:8px 0}.story li .actions{margin:12px 0}.story li .actions svg{margin-left:0}
+
+/* Food map, meal plans and grocery lists */
+.foodTabs,.mealLinks,.walk,.checkHead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.foodTabs{margin:0 0 24px}
+.foodTabs a{padding:11px 18px;font-size:15px;font-weight:650;border-radius:12px;border:1px solid var(--line);background:#fffefa;color:var(--ink);text-decoration:none}
+.foodTabs a:hover{border-color:var(--teal)}
+.foodTabs a[aria-current=page]{background:var(--teal);color:white;border-color:var(--teal)}
+.walk{font-weight:700;color:#944219;gap:5px}
+.info p.walkNote,.story p.walkNote{font-size:13px;color:var(--sub);margin:5px 0 10px}
+.dailyFood{border-bottom:1px solid var(--line);padding-bottom:17px;margin-bottom:24px}
+.meals{margin:14px 0 16px}
+.meals>div{display:grid;grid-template-columns:92px 1fr;gap:12px;padding:10px 0}
+.meals>div+div{border-top:1px solid #ece8dd}
+.meals dt{font-weight:700;font-size:14px;padding-top:2px;color:var(--wine)}
+.meals dd{line-height:1.55;font-size:15px;margin:0}
+button.mealPlace{display:inline;font-weight:700;text-align:left;color:var(--teal);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+button.mealPlace:hover{color:var(--wine)}
+.mealWalk{white-space:nowrap;font-size:14px;color:var(--sub)}
+.mealLinks{gap:8px 16px;margin:7px 0 0}
+.mealLinks a,.note>a{font-weight:700;font-size:14px;text-decoration:none;display:inline-flex;align-items:center;gap:4px;padding:6px 0}
+.mealLinks a:hover,.note>a:hover{text-decoration:underline}
+.note>.location{margin-bottom:9px}
+.checkHead{justify-content:space-between}
+.amount{font-size:14px;font-weight:700;color:var(--teal);padding:4px 12px;background:#e6f0e7;border-radius:18px}
+.grocery label{display:flex;align-items:center;min-height:46px;gap:13px;padding:10px 0;font-size:15px;cursor:pointer;border-top:1px solid #ece8dd}
+.grocery input{width:21px;height:21px;flex:none;cursor:pointer;accent-color:var(--teal);margin:0}
+.grocery input:checked+span{text-decoration:line-through;color:#65756d}
+.grocery label:hover{background:#f7f7ef}
+@media(max-width:960px){.mast nav{gap:15px}.mast nav a{font-size:14px}}
+@media(max-width:820px){.mast nav{gap:6px}.mast .brand{font-size:22px}}
+@media(max-width:580px){
+ .mast nav a{font-size:clamp(11px,3.35vw,14px);letter-spacing:-.015em}
+ .foodTabs{display:grid;grid-template-columns:auto auto auto;gap:6px;margin-bottom:15px}
+ .foodTabs a{font-size:13px;text-align:center;padding:11px 3px}
+ .meals>div{grid-template-columns:65px 1fr;gap:9px}
+ .meals dt{font-size:12px}.meals dd{font-size:14px}.mealWalk{font-size:13px}
+ .grocery label{font-size:14px;min-height:48px}
+ .checkHead h3{font-size:21px}.amount{font-size:13px}
+ .mealLinks{gap:4px 12px}
+}

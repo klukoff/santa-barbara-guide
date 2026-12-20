@@ -28,7 +28,7 @@ const names={all:'All places',holidays:'Holidays',museums:'Museums',outdoors:'Ou
 const palette={all:'#165452',holidays:'#b34533',museums:'#645499',outdoors:'#087292',wildlife:'#38754b',food:'#a65c14',road:'#8d513a'};
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
 const aLink=(url,label,cls='')=>'<a class="'+cls+'" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+label+' '+ico('arrow')+'</a>';
-const playPins={chase:'ChIJ7cJp8pET6YARpgrjpv2rM2c',castle:'ChIJA3i5YoYU6YAR27oRLbl_THs',shore:'ChIJcxP_nwcV6YAR_wkjyiaUBU8',tomol:'ChIJsX4S59kO6YARfGBEcJQjeCY'};
+const playPins={harbormarket:'ChIJAQAAAHwU6YARIb5vLyPXn4M',chase:'ChIJ7cJp8pET6YARpgrjpv2rM2c',castle:'ChIJA3i5YoYU6YAR27oRLbl_THs',shore:'ChIJcxP_nwcV6YAR_wkjyiaUBU8',tomol:'ChIJsX4S59kO6YARfGBEcJQjeCY'};
 const mapLink=p=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p.address)+(playPins[p.id]?'&query_place_id='+playPins[p.id]:'');
 const pics=p=>'https://www.google.com/search?tbm=isch&q='+encodeURIComponent(p.name+' '+p.area+' California');
 function art(n,cls=''){
@@ -229,7 +229,7 @@ function groceryList(group,index){
 function foodChecklist(){
  return '<div class="notes">'+groceries.map(groceryList).join('')+
  '<article class="note"><h3>First grocery run</h3><p>Head to Santa Cruz Market for breakfast and picnic supplies. The store stays open until 9 pm. Check the hot counter earlier for tacos. Drive to Trader Joe’s if you need a larger shop.</p>'+stopLink('santacruz')+stopLink('tj')+'</article>'+
- '<article class="note"><h3>Three easy meals</h3><p>Make toast and eggs for breakfast, then pack hummus and cucumber sandwiches for the zoo picnic. Save tortillas and cheese for an early dinner before the lanterns.</p><p>Keep a cooler handy for the drive and use the microwave rice and nori for a backup meal.</p><a href="#food/meals">See the five-day menu '+ico('right')+'</a></article></div>';
+ '<article class="note"><h3>Three easy meals</h3><p>Make toast and eggs for breakfast. Pick up sandwiches at Harbor Market or pack hummus and cucumber sandwiches for the zoo. Save tortillas and cheese for an early dinner before the lanterns.</p><p>Keep a cooler handy for the drive and use the microwave rice and nori for a backup meal.</p><a href="#food/meals">See the five-day menu '+ico('right')+'</a></article></div>';
 }
 document.addEventListener('change',e=>{
  const id=e.target.dataset?.grocery;
@@ -242,12 +242,12 @@ function renderFood(section){
  const tab=['groceries','meals'].includes(section)?section:'places';
  const tabs=[['places','Where to eat','#food'],['meals','Meal plan','#food/meals'],['groceries','Groceries','#food/groceries']];
  const title={places:'Food near West Beach',meals:'Five days of family meals',groceries:'Grocery checklist'}[tab];
- const lead={places:'Closest first. Walks are one way from a West Beach base at an adult pace. Allow extra time with little legs. Open a place for menus, directions and pickup options.',meals:'Breakfast, lunch and dinner around each outing. Times in parentheses are walks from West Beach at an adult pace.',groceries:'Tick items as you pack or shop. This browser remembers your checks on this device.'}[tab];
+ const lead={places:'Walks are one way from West Beach at an adult pace. Drive to Bettina in Montecito. Allow extra time with little legs. Open a place for menus, directions and pickup options.',meals:'Breakfast, lunch and dinner around each outing. Times in parentheses are walks from West Beach at an adult pace.',groceries:'Tick items as you pack or shop. This browser remembers your checks on this device.'}[tab];
  $('#intro').innerHTML=heading('Santa Barbara with kids',title,lead)+'<div class="foodTabs" role="navigation" aria-label="Food guide">'+tabs.map(([id,label,href])=>'<a href="'+href+'"'+(id===tab?' aria-current="page"':'')+'>'+label+'</a>').join('')+'</div>';
  shown=[];lens='town';
  let body='';
  if(tab==='places'){
-  shown=Object.keys(walks).sort((a,b)=>walks[a]-walks[b]).map(id=>byId[id]);
+  shown=Object.keys(walks).sort((a,b)=>walks[a]-walks[b]).map(id=>byId[id]).concat(byId.bettina);
   body=shown.map(p=>card(p)).join('');
  }else if(tab==='meals'){
   body='<div class="notes">'+mealDays.map((_,n)=>'<article class="note"><div class="location">Dec '+(19+n)+'</div><h3>'+days[n][0]+'</h3>'+mealBlock(n)+'<a href="#days/'+(19+n)+'">Full day plan '+ico('right')+'</a></article>').join('')+
@@ -308,7 +308,7 @@ function renderDays(){
  '<div class="dateTabs">'+days.map(([d],i)=>'<button data-day="'+i+'" aria-pressed="'+(curDay===i)+'">'+d.slice(0,3)+' <strong>'+(19+i)+'</strong></button>').join('')+'</div>';
  $('#results').innerHTML='<article class="story">'+art(img,'cover')+'<div class="storybody"><div class="location">'+day+' · Dec '+(19+curDay)+'</div><h2>'+esc(title)+'</h2><p>'+esc(hint)+'</p>'+weatherNote(curDay)+'<ol>'+route.map(([time,id,note,label])=>'<li><span>'+time+'</span><div><button data-open="'+id+'">'+esc(label||byId[id].name)+ico('right')+'</button><p>'+esc(note)+'</p>'+'</div></li>').join('')+'</ol>'+
  (curDay===4?'<div class="mealLinks">'+aLink(roadLink(0),'Drive via Morro Bay')+aLink(mapLink(byId.otters),'Parking near South T-Pier')+'<a href="#drive">Compare routes</a></div>':'')+
- (curDay===1?'<p>If the zoo fills up, reserve a 10 am Botanic Garden visit for the Backcountry play area, or go straight to the castle and garden pond.</p><div class="mealLinks">'+aLink(more.zoo[1],'Daytime zoo tickets')+aLink(byId.garden.url,'Garden if the zoo fills')+'</div>':'')+
+ (curDay===1?'<div class="mealLinks">'+aLink(mapLink(byId.harbormarket),'Sandwich pickup')+aLink(byId.alley.url,'Kids’ menu')+aLink('https://www.sbzoo.org/parking','Zoo parking')+'</div>':'')+
  dailyPlay(curDay)+dailyFood(curDay)+'<h3>Other options</h3>'+alts.map(stopLink).join('')+'</div></article><div class="turn">'+(curDay?'<button data-day="'+(curDay-1)+'">← '+days[curDay-1][0]+'</button>':'<a href="#drive">Compare routes</a>')+(curDay<4?'<button data-day="'+(curDay+1)+'">'+days[curDay+1][0]+' →</button>':'<a href="#explore">Explore all →</a>')+'</div>';
  const extras=[...mealDays[curDay],playDays[curDay]].flatMap(([,note])=>Array.from(note.matchAll(/\{([a-z]+)\}/g),m=>byId[m[1]]));
  shown=[...new Set([...route.map(r=>byId[r[1]]),...extras])];lens=shown.some(p=>p.road)?'coast':'town';syncLayout();
@@ -330,14 +330,14 @@ function renderPlan(){
  $('#results').innerHTML='<div class="notes">'+
  topic('Coastal weather · Dec 19 update','<p>Skip tide pools and the harbor cruise. Rain is likely Sunday night, with a wind advisory from 10 pm Sunday to 4 am Tuesday. Avoid ocean and creek water during rain and for at least three days afterward.</p><p>Check the route on Wednesday and stay off wet or closed waterfront paths.</p>'+forecastLinks(['local','hazard','channel','rain']))+
  topic('Playgrounds for two ages','<p>Sunday pairs the castle with a garden pond across the street. For a break on the drive home, try the playground in Paso Robles.</p>'+stopLink('castle')+stopLink('pond')+stopLink('paso')+'<div class="mealLinks"><a href="#playgrounds">Playground map</a><a href="#playgrounds/drive">Road stops</a></div>')+
- topic('Food &amp; groceries','<p>Pick up dinner and breakfast staples on West Montecito Street. Pack sandwiches for Sunday’s picnic and save a loaf for the drive home.</p><div class="mealLinks"><a href="#food">Food map</a><a href="#food/meals">Meal plan</a><a href="#food/groceries">Grocery checklist</a></div>')+
- topic('Sunday morning','<p>Reserve daytime zoo admission for 9:30 am and arrive 15 minutes early. Limited overflow parking makes an early start worthwhile. If there are no tickets, reserve the Botanic Garden for 10 am or make the park and pond the main event.</p>'+aLink(more.zoo[1],'Daytime tickets')+stopLink('zoo')+stopLink('garden'))+
+ topic('Food &amp; groceries','<p>Pick up dinner and breakfast staples on West Montecito Street. Pick up Sunday’s picnic at the harbor and save a loaf for the drive home.</p><div class="mealLinks"><a href="#food">Food map</a><a href="#food/meals">Meal plan</a><a href="#food/groceries">Grocery checklist</a></div>')+
+ topic('Sunday morning','<p>At 9 am, shop for seafood and picnic sandwiches in one harbor stop. Refrigerate the seafood back in West Beach, then head to the zoo for 10 am. If the harbor is flooded, skip the stop and eat at the zoo.</p>'+['fishmarket','harbormarket','alley','zoo'].map(stopLink).join('')+'<div class="mealLinks">'+aLink('https://www.sbzoo.org/parking','Zoo parking')+'<a href="#days/20">Sunday plan</a></div>')+
  topic('Holiday timing','<p>Santa leaves Paseo Nuevo at 4 pm Sunday. The market closes at 5, but the 6 and 7 pm snow shows continue on Monday and Tuesday. Tuesday’s optional zoo lanterns require a separate ticket.</p>'+['paseo','lights'].map(stopLink).join(''))+
  topic('Two museum mornings','<p>On Monday, line up at 10:35 for free planetarium tickets to the 11 am Little Dippers show. On Tuesday, bring socks for the MOXI rooftop if open. Lego Club is a free indoor stop from 2 to 4 pm.</p>'+['dinos','moxi','library'].map(stopLink).join(''))+
  topic('Morro Bay or the direct route','<p>Allow about half an hour of extra driving plus lunch and a short otter walk. Bring binoculars and stay on dry ground near South T-Pier. If access is poor, use US-101 and take a break in Paso Robles.</p>'+stopLink('otters')+stopLink('gios')+'<div class="mealLinks"><a href="#drive">Compare routes</a>'+aLink(roadLink(0),'Drive via Morro Bay')+'</div>')+
  topic('Getting around','<p>Use the Chapala garage for Paseo Nuevo, Lot 7 for the courthouse and library, and Lot 13 for MOXI. Follow posted rates and closures.</p><div class="actions">'+aLink('https://santabarbaraca.gov/DowntownParkingLots','City lots')+aLink('https://quickmap.dot.ca.gov/','Road conditions')+'</div>')+
  topic('If the rain comes','<p>Choose indoor galleries or the library. Save the MOXI roof and the dinosaurs for calm, dry weather.</p><div class="actions"><button class="primary" data-action="rain">Indoor ideas '+ico('right')+'</button></div>')+
- topic('About this guide','<p>Schedule and weather updated Dec 19, 2026. Meals and walking times checked Dec 17. Weather notes are a snapshot. Follow the linked forecasts and posted closures. Walks start in West Beach and use Google Maps estimates for adults. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
+ topic('About this guide','<p>Sunday’s plan and meals updated Dec 20, 2026. Weather notes are from Dec 19. Follow the linked forecasts and posted closures. Walks start in West Beach and use Google Maps estimates for adults. This sample itinerary uses estimates for two adults and children aged three and five. Admission totals are rounded and exclude parking unless stated. Visit times are suggestions.</p><p>Look inside each entry for the source, tickets and directions. Check the venue before leaving. The illustrations are original AI-generated scenes. Map pins are approximate.</p><p class="small">Map data © '+aLink('https://www.openstreetmap.org/copyright','OpenStreetMap')+' contributors. Set in DM Sans and Fraunces.</p>')+'</div>';
  shown=[];syncLayout();
 }
 function clean(){

@@ -10,7 +10,7 @@ boat|15|holidays|Lil’ Toot holiday cruise|Harbor|34.40374|-119.69327|$112|1 hr
 chase|8|outdoors|Shipwreck playground|Chase Palm Park|34.41554|-119.68375|Free|30–60 min|Daylight · Ages 2–12|Steer the ship, climb the net and slide down the bow. The lagoon-side playground has separate sections for ages 2–5 and 5–12.|Look for the ship on the inland side of Cabrillo Boulevard, by the lagoon. Take the stroller from West Beach and stay on the inland side if surf is up. Restrooms in the park.|Palm Park and nearby waterfront lots cost $3.50 per hour. Use a marked crossing on Cabrillo Boulevard.|Shipwreck Playground, 323 E Cabrillo Blvd, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/parks/chase-palm-park
 library|14|museums|Lego Club at Central Library|Downtown|34.423984|-119.703324|Free|30–60 min|Tue 22 · 2–4 pm · Island Room|Build something together or try a Lego challenge. The program is for families and grades K–6.|Drop in after a rest. Pair a kindergarten builder with one adult while the other browses picture books with the younger child.|Use City Lot 7 across from the courthouse. Look for the Island Room inside Central Library.|Santa Barbara Central Library, 40 E Anapamu St, Santa Barbara, CA|https://calendar.library.santabarbaraca.gov/event/lego-club-34783|yes|22
 court|3|outdoors|Santa Barbara County Courthouse|Downtown|34.42436|-119.70217|Free|30–45 min|Weekdays 8 am–5 pm · Weekends 10 am–5 pm|Look for colorful tilework, painted ceilings and the Mural Room if open. Save the tower for a calm day.|Aim for 3 pm. Allow time for screening and enter by 4:30. Rooms may be in use. Check access before heading over.|City Lot 7 on Anacapa Street. Downtown gated lots offer one free 75-minute period per day.|Santa Barbara County Courthouse, 1100 Anacapa Street, Santa Barbara, CA|https://sbcourthouse.org/hourspark/hourspark.html|yes
-zoo|4|wildlife|Santa Barbara Zoo|East Beach|34.41866|-119.66628|$132|2–3 hr|Opens at 9:30 am · Australian Walkabout from 10|Start with giraffes, visit Australian Walkabout and see if the goats are out for brushing.|Reserve a morning entry. Start with giraffes, walk among the Australian animals after 10 and check train times on arrival. Have a picnic before heading back for a rest. Evening lanterns require a separate ticket.|The main lot is $11. Aim for 9:15 am on Sunday. Construction limits neighborhood overflow.|Santa Barbara Zoo, 500 Ninos Drive, Santa Barbara, CA|https://www.sbzoo.org/visit
+zoo|4|wildlife|Santa Barbara Zoo|East Beach|34.41866|-119.66628|$132|2–3 hr|Opens at 9:30 am · Australian Walkabout from 10|Start with giraffes, visit Australian Walkabout and see if the goats are out for brushing.|Check train times on arrival. Visit the giraffes and Australian Walkabout, then look for picnic tables above the kangaroos. Ridley-Tree House serves sandwiches and salads near the entrance. Evening lanterns require a separate ticket.|Aim for the $11 main lot around 9:50 am on Sunday. If full, check the zoo’s free overflow option at Hilton Santa Barbara Beachfront Resort.|Santa Barbara Zoo, 500 Ninos Drive, Santa Barbara, CA|https://www.sbzoo.org/visit
 garden|5|outdoors|Backcountry at the Botanic Garden|Mission Canyon|34.45694|-119.71069|$74|90 min|Daily 10 am–5 pm · Reserve ahead|Build a fort, hop between rocks and find a path through a nature maze.|Reserve a timed arrival before heading up the canyon. Start in the Backcountry, the children’s outdoor play section, then try a short stretch of the native plant paths.|One car included with a reservation. The garden is uphill from the Natural History Museum.|Santa Barbara Botanic Garden, 1212 Mission Canyon Road, Santa Barbara, CA|https://sbbotanicgarden.org/visit/hours-reservations/
 maritime|6|museums|Santa Barbara Maritime Museum|Harbor|34.40398|-119.69382|$24|45–75 min|Daily 10 am–5 pm|Hoist a sail using pulleys and look for fish among the kelp in the children’s gallery.|Children five and under get in free. Only use this option when harbor access and parking are open and dry.|Harbor Main is $3.50 per hour or fraction. Allow time to walk around the marina.|Santa Barbara Maritime Museum, 113 Harbor Way, Santa Barbara, CA|https://sbmm.org/museum-hours-admission/|yes
 arts|18|holidays|Waterfront Arts & Crafts Show|Cabrillo Boulevard|34.41305|-119.68756|Free|30–45 min|Sat 19 & Sun 20 · 10 am to dusk|Meet local painters, jewelers and potters at the oceanfront stalls near Stearns Wharf.|Let each child find a painting with a boat in it. Skip the waterfront stalls if paths are wet or closed.|Walk from the pier or pay $3.50 per hour in the waterfront lots.|Santa Barbara Arts and Crafts Show, Cabrillo Boulevard, Santa Barbara, CA|https://sbparksandrec.santabarbaraca.gov/activities/community-events/santa-barbara-arts-crafts-show||19,20
@@ -33,11 +33,14 @@ santacruz|21|food|Santa Cruz Market|West Beach|34.41134|-119.69728|Groceries & t
 chad|0|food|Chad’s Café|West Beach|34.409995|-119.692295|Breakfast|35–50 min|Daily 7 am–2:30 pm|Split buttermilk pancakes and order eggs Benedict across from the beach.|Try breakfast at opening on departure day. If there’s a wait, use up the yogurt and toast back at the rental.|216 W Cabrillo Boulevard. Walk down Bath Street toward the beach.|Chad’s Café, 216 W Cabrillo Blvd, Santa Barbara, CA|https://www.chadscafe.com/|yes
 fish|32|food|Santa Barbara FisHouse|Waterfront|34.41354|-119.68812|Seafood dinner|45–75 min|Lunch and dinner · Aim for 5 pm|Cioppino with mussels, clams and crab for the adults. Kids can get fish and chips or plain penne.|The cioppino is $38 and kids’ dinner plates are $12. Order the penne plain, with red sauce or with white sauce. Grilled cheese is another option.|101 E Cabrillo Boulevard across from the waterfront. Consider the stroller for the return walk.|Santa Barbara FisHouse, 101 E Cabrillo Blvd, Santa Barbara, CA|https://fishousesb.com/|yes
 oat|34|food|Oat Bakery|Downtown|34.41654|-119.695578|Bakery|15–25 min|Sat, Mon & Wed 8 am–2:30 pm · Tue 8 am–6 pm · Closed Sun|Tuesday is country sourdough day. Try a spelt and whole-wheat loaf or Danish rye for the drive home.|Go at 8 before MOXI. The country loaf and rye are baked Tuesday and Saturday. Save some bread for Wednesday’s picnic.|Use the downtown shop at 5 W Haley Street just off State Street.|Oat Bakery, 5 W Haley St, Santa Barbara, CA|https://www.oatbakery.com/menu-downtown|yes|19,21,22,23
-pasta|12|food|California Pasta|Paseo Nuevo|34.419634|-119.70008|Casual dinner|30–45 min|Daily 11 am–9 pm|Try the seafood pesto penne. The kids’ penne comes with garlic bread and a choice of sauces, including butter and Parmesan.|Eat around 5 pm on Sunday so there’s time to finish before the 6 pm snowfall. Grilled cheese is an easy alternative.|Inside Paseo Nuevo, 811 State Street. If already at the holiday market, stay in the mall for dinner.|California Pasta, 811 State St, Santa Barbara, CA|https://californiapastasb.com/menu|yes
+pasta|12|food|California Pasta|Paseo Nuevo|34.419634|-119.70008|Casual dinner|30–45 min|Daily 11 am–9 pm|Try the seafood pesto penne. The kids’ penne comes with garlic bread and a choice of sauces, including butter and Parmesan.|If staying downtown for dinner, eat around 5 pm before the 6 pm snowfall. Grilled cheese is an easy alternative.|Inside Paseo Nuevo, 811 State Street. If already at the holiday market, stay in the mall for dinner.|California Pasta, 811 State St, Santa Barbara, CA|https://californiapastasb.com/menu|yes
 tj|21|food|Trader Joe’s|Milpas Street|34.425236|-119.68165|Groceries|20–30 min|Daily 8 am–9 pm|A second option for a bigger grocery run, ready-made meals and familiar snacks.|Drive if buying more than a few things. For breakfast staples, Santa Cruz Market is much closer on foot.|222 N Milpas Street. This is the Santa Barbara store on the east side of town.|Trader Joe’s, 222 N Milpas St, Santa Barbara, CA|https://locations.traderjoes.com/ca/santa-barbara/59/|yes
-alley|32|food|On the Alley|Harbor|34.40379|-119.69345|Counter service|30–45 min|From 6:30 am · Until 8 pm Sat, 7 pm Sun–Wed|Pick up fish tacos for the grown-ups and a burger with tots for the kids by the boats.|Kids’ grilled cheese and chicken fingers come with fries or tots for $6.25. Grab an outdoor bench for lunch. The boat dock and Maritime Museum are just around the corner, so you can keep the same parking space.|Harbor Main lot. Allow $3.50 for each hour or part of one.|On the Alley, 117 Harbor Way, Santa Barbara, CA|https://www.onthealley.com/menu
+fishmarket|32|food|Santa Barbara Fish Market|Harbor|34.403483|-119.693662|Seafood counter|10–20 min|Sunday from 9 am|Pick up fresh seafood to cook later. For picnic sandwiches, walk over to Harbor Market at 125 Harbor Way.|One adult can choose seafood while the other checks for lunch. The counter has poke, ceviche and seafood salads. Take the seafood straight back to the fridge before heading to the zoo.|117 Harbor Way, Suite A. Use Harbor Main only if access is open and dry. Skip the harbor if flooded.|Santa Barbara Fish Market, 117 Harbor Way Suite A, Santa Barbara, CA|https://www.sbfish.com/pages/contact-us|yes
+harbormarket|21|food|Harbor Market|Harbor|34.40376|-119.69321|Picnic supplies|5–10 min|Sunday 8 am–6 pm|Check for ready-made sandwiches for everyone, plus snacks and water. Selection varies.|If the sandwiches don’t appeal, ask On the Alley at 117 Harbor Way for kids’ PB&Js and a fruit cup. Check whether the kids’ menu is available at breakfast. The grown-ups can get lunch at the zoo.|125 Harbor Way, Suite 8. Keep the same parking spot as the fish market and walk over.|Harbor Market, 125 Harbor Way Suite 8, Santa Barbara, CA|https://santabarbaraca.com/businesses/harbor-market/|yes
+bettina|0|food|Bettina|Montecito Country Mart|34.422565|-119.65183|Pizza|45–75 min|Dinner from 4:30 pm daily|Share a pizza after a stroll through Montecito Country Mart. Takeout works if everyone is tired.|Call for same-day seating or check the takeout menu. If staying downtown instead, try California Pasta near the snow show.|Drive to Montecito Country Mart at 1014 Coast Village Road and follow the lot signs.|Bettina, 1014 Coast Village Road, Santa Barbara, CA|https://www.bettinapizzeria.com/visit|yes
+alley|32|food|On the Alley|Harbor|34.40379|-119.69345|Counter service|30–45 min|From 6:30 am · Until 8 pm Sat, 7 pm Sun–Wed|Pick up fish tacos for the grown-ups and a burger with tots for the kids by the boats.|Ask if the kids’ menu is available at breakfast. A PB&J or grilled cheese costs $6.25 with fries or tots. A fruit cup is $4.50. For the picnic, ask for the PB&J cut in half.|Harbor Main lot. Allow $3.50 for each hour or part of one.|On the Alley, 117 Harbor Way, Santa Barbara, CA|https://www.onthealley.com/menu
 tacos|33|food|Santa Barbara Public Market|Downtown|34.42369|-119.70701|Counter service|30–45 min|Daily 11 am–9 pm|At Corazón Cocina, try shrimp or octopus tacos and a kids’ quesadilla with rice. Other counters offer more choices under the same roof.|Head here for lunch after the Natural History Museum. Hours shown are for Corazón Cocina. Other vendors set their own hours.|Look for public parking around Victoria Street. If seeing the ballet, use the Granada Garage and walk over.|Corazon Cocina, 38 W Victoria Street, Santa Barbara, CA|https://www.sbpublicmarket.com/|yes
-helena|34|food|Helena Avenue Bakery|Funk Zone|34.41441|-119.69073|Bakery|20–40 min|Daily 7 am–2:30 pm|Pick up buttermilk biscuits, a pastry to share and coffee before the zoo.|For Sunday’s picnic, buy a loaf early and make sandwiches before leaving. The entrance is on Helena Avenue, around the corner from the street address.|131 Anacapa Street, Suite C. Walk from MOXI or the train station lot. Check signed parking in the Funk Zone.|Helena Avenue Bakery, 131 Anacapa Street, Santa Barbara, CA|https://www.helenaavenuebakery.com/|yes
+helena|34|food|Helena Avenue Bakery|Funk Zone|34.41441|-119.69073|Bakery|20–40 min|Daily 7 am–2:30 pm|Pick up buttermilk biscuits, a pastry to share and coffee before the zoo.|For a homemade picnic, buy a loaf early and make sandwiches before leaving. The entrance is on Helena Avenue, around the corner from the street address.|131 Anacapa Street, Suite C. Walk from MOXI or the train station lot. Check signed parking in the Funk Zone.|Helena Avenue Bakery, 131 Anacapa Street, Santa Barbara, CA|https://www.helenaavenuebakery.com/|yes
 pizza|0|food|Lucky Penny|Funk Zone|34.41465|-119.69023|Pizza|30–45 min|Daily from 11:30 am · Until 9 pm Sat, 8 pm Sun–Wed|Share wood-fired pizza at the little building covered in copper pennies.|Try the $18 classic cheese or $19 burrata Margherita. Ask for a light bake for children who dislike a dark crust. Order ahead for an early dinner on Monday.|Walk from the waterfront. Use signed public parking around the Funk Zone.|Lucky Penny, 127 Anacapa Street, Santa Barbara, CA|https://www.luckypennysb.com/
 scoop|35|food|McConnell’s Fine Ice Creams|Downtown|34.41949|-119.69870|Ice cream|15–25 min|Noon to 10 pm · Sat until 11 pm|Pick a flavor to share after the holiday market. Look for Sea Salt Cream & Cookies.|The State Street shop is just around the corner from Paseo Nuevo. There’s another at 120 State Street near MOXI.|Use the Paseo Nuevo garage on Chapala Street. First 75 minutes free.|McConnell’s Fine Ice Creams, 728 State Street, Santa Barbara, CA|https://mcconnells.com/pages/scoop-shops-new
 seals|24|wildlife|Piedras Blancas elephant seals|San Simeon|35.663028|-121.257556|Free|25–40 min|Sunrise to sunset · Docents usually 10 am–4 pm|Listen for the bulls calling from the beach below the boardwalk. The earliest pups may have arrived.|Only use the designated elevated overlook north of San Simeon if open. Bring layers and binoculars, stay on the viewing walkway and let the animals have the beach. The first births can happen in December, with many more later in winter.|Free lot beside Highway 1. No restrooms here. Stop in Paso Robles or Cambria first.|35.663028,-121.257556|https://elephantseal.org/locations/
@@ -65,6 +68,8 @@ const more={
  chad:['Breakfast menu','https://www.chadscafe.com/menu'],
  oat:['Bakery hours','https://www.oatbakery.com/locations'],
  tacos:['Corazón menu','https://corazoncocinasb.com/menu'],
+ harbormarket:['Call the market','tel:+18059662115'],
+ fishmarket:['Prepared foods','https://www.sbfish.com/pages/copy-of-retail-store-prepared-items'],
  alley:['Order pickup','https://www.onthealley.com/pickup-delivery'],
  fish:['Order dinner','https://toast.app/r/santa-barbara-fishouse-101-e-cabrillo-blvd/order'],
  carp:['Tide pool map','https://www.parks.ca.gov/pages/599/files/CarpinteriaSB_CampMapFINAL061322%20%28Remediated%29.pdf#page=2'],
@@ -114,41 +119,48 @@ const days=[
  ],
  [
   "Sunday",
-  "Giraffes, a castle & snow",
+  "Harbor sandwiches, giraffes & pizza",
   4,
-  "Spend the warmest day outside. Pack a picnic, leave room for a midday rest and pick either the pond or Santa after the playground.",
+  "Park once for seafood and picnic supplies, then spend the morning at the zoo. Leave time for a rest before deciding on the playground.",
   [
    [
-    "9:30 am",
-    "zoo",
-    "Aim for the main lot by 9:15. Start with giraffes, visit Australian Walkabout after 10 and check the train schedule. Picnic around 11:45, then head back for quiet time from 12:30 to 2."
+    "9 am",
+    "fishmarket",
+    "If the harbor is open and dry, pick up seafood at 117 Harbor Way, Suite A. While one adult shops, the other can walk over for sandwiches. If access is flooded, skip this stop and get lunch at the zoo."
    ],
    [
-    "2:15 pm",
-    "castle",
-    "Find the handprints in the tiles and climb the castle towers. The smaller slides are a good place to start. Use signed street parking around Alameda Park."
+    "9 am",
+    "harbormarket",
+    "Check 125 Harbor Way, Suite 8 for sandwiches for everyone. If the selection is limited, ask On the Alley at 117 Harbor Way for kids’ PB&Js and fruit during breakfast. Around 9:30, head back to refrigerate the seafood and pack the picnic with an ice pack.",
+    "Harbor Market picnic pickup"
+   ],
+   [
+    "10 am",
+    "zoo",
+    "Aim to park by 9:50 ($11). Entry starts at 10, with no cutoff if parking takes longer. Check train times, visit the giraffes and explore Australian Walkabout."
+   ],
+   [
+    "11:30 am",
+    "zoo",
+    "Try the tables above Australian Walkabout for a view of the kangaroos. If they’re taken, picnic near the Kallman play area. Ridley-Tree House has sandwiches and salads if anyone needs lunch. Head back for quiet time around 1 pm.",
+    "Picnic by the kangaroos"
    ],
    [
     "3 pm",
-    "pond",
-    "Cross the street for a short walk by the pond and gazebo. If Santa is the priority, go straight to Paseo Nuevo instead."
+    "castle",
+    "If there’s energy after a rest, try the little slides and climb the castle. Cross to the garden pond for a short stroll or save your energy for dinner.",
+    "Optional play at Kids’ World"
    ],
    [
-    "3:30 pm",
-    "paseo",
-    "Santa is at the Peppermint Parlor until 4. The outdoor market runs until 5. Use the Chapala garage, or skip this stop for a longer play break.",
-    "Santa or the holiday market"
-   ],
-   [
-    "5 pm",
-    "pasta",
-    "Split pasta and garlic bread, then walk to Center Court for the 6 pm snow show. It lasts about 12 minutes. Monday and Tuesday have the same show."
+    "4:30 pm",
+    "bettina",
+    "Explore Montecito Country Mart and share a pizza. Check seating first or pick up takeout. If staying downtown, California Pasta and the 6 pm snow show at Paseo Nuevo are another option."
    ]
   ],
   [
-   "garden",
-   "shore",
-   "scoop"
+   "pond",
+   "paseo",
+   "pasta"
   ]
  ],
  [
@@ -270,10 +282,10 @@ const roads=[
 ];
 
 // Walks are from the West Beach base. Keep the lodging address out of published data.
-const walks={"rudy":3,"brew":4,"santacruz":5,"chad":6,"helena":9,"pizza":9,"fish":12,"oat":13,"alley":16,"market":17,"scoop":18,"pasta":20,"tacos":33,"tj":33};
+const walks={"rudy":3,"brew":4,"santacruz":5,"chad":6,"helena":9,"pizza":9,"fish":12,"oat":13,"fishmarket":16,"harbormarket":16,"alley":16,"market":17,"scoop":18,"pasta":20,"tacos":33,"tj":33};
 const mealDays=[
  [["Breakfast","For an early start, have breakfast at home."],["Lunch","A packed lunch works well on the direct drive."],["Dinner","For a quick meal, try {rudy}. Pick up breakfast and picnic supplies at {santacruz}."]],
- [["Breakfast","Pick up bread and pastries at {helena}. Pack sandwiches, mandarins and crackers."],["Lunch","Picnic at the zoo before the midday rest."],["Dinner","Try buttered penne at {pasta} around 5. Center Court is close by for the 6 pm snow."]],
+ [["9 am pickup","While buying seafood at {fishmarket}, check {harbormarket} for sandwiches. If needed, ask {alley} about kids’ PB&Js ($6.25 each) and a fruit cup ($4.50) during breakfast."],["Lunch","Pack water and crackers. Picnic at {zoo} around 11:30. If only the kids have sandwiches, pick up lunch for the adults at Ridley-Tree House."],["Dinner","Try {bettina} at Montecito Country Mart from 4:30 or get pizza to go. For an evening downtown, choose {pasta} before the snow at {paseo}."]],
  [["Breakfast","Yogurt, toast and fruit at home."],["Lunch","After the museum drive to {tacos} for seafood tacos and a kids’ quesadilla."],["Dinner","Pick up {pizza} or make quesadillas and rice at home."]],
  [["Breakfast","Pick up a sourdough loaf at {oat} at 8 before MOXI."],["Lunch","Walk back for tacos and a quesadilla from {rudy} and a quiet break."],["Dinner","Before the lights, have an early meal at home and pack snacks. Staying downtown? Try {pasta} before the 6 pm snow."]],
  [["Breakfast","Pancakes at {chad} or toast at home. Pack the rest of the sourdough for the car."],["Lunch","Share chowder and fish and chips at {gios} in Morro Bay. On the shorter route, take a picnic to Paso Robles."],["Dinner","Dinner at home. Keep fruit and crackers handy in case of traffic."]]
